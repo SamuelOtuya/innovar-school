@@ -13,7 +13,7 @@ import { Link } from "react-router-dom";
 import scienceImage from "../../assets/images/innovar4.webp";
 import technologyImage from "../../assets/images/innovar3.webp";
 import sportsImage from "../../assets/images/innovar1.jpg";
-import boardingImage from "../../assets/images/about-preview.jpg";
+import boardingImage from "../../assets/images/about.webp";
 
 const facilities = [
   {

@@ -29,7 +29,7 @@ const CONTACT = {
     { label: "0101 400 530", value: "+254101400530" },
     { label: "0795 636 384", value: "+254795636384" },
   ],
-  email: "info@innovar.com",
+  email: "info@innovarschool.com",
   whatsapp: "254720658818",
   location: "Kisumu–Kakamega Highway, Kakamega, Kenya",
 };
@@ -303,10 +303,25 @@ export default function Contact() {
             </ContactCard>
 
             {/* Location */}
+
+            {/* Location */}
             <ContactCard icon={<MapPin size={27} />} title="Visit Us">
               <p className="text-sm leading-7 text-slate-600">
-                {CONTACT.location}
+                Amalemba Afya, Kakamega, Kenya.
               </p>
+
+              <p className="mt-3 text-xs leading-6 text-slate-500">
+                Innovar International School and Innovar Institute are
+                neighbouring institutions operating from separate compounds.
+              </p>
+
+              <a
+                href="#our-locations"
+                className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-[#542080] hover:text-[#B8860B]"
+              >
+                View Both Locations
+                <ArrowRight size={16} />
+              </a>
             </ContactCard>
           </div>
         </div>

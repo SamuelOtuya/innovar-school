@@ -10,7 +10,7 @@ const navLinks = [
   { name: "Academics", path: "/academics" },
   { name: "Innovar Institute", path: "/innovar-institute" },
   { name: "Admissions", path: "/admissions" },
-  { name: "Campus Life", path: "/student-life" },
+  { name: "School Life", path: "/student-life" },
   { name: "Gallery", path: "/gallery" },
   { name: "News & Events", path: "/news" },
   { name: "Contact", path: "/contact" },

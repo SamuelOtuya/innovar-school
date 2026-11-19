@@ -10,7 +10,6 @@ import {
   ImageIcon,
   Laptop,
   Lightbulb,
-
   Monitor,
   Network,
   ShieldCheck,
@@ -28,36 +27,38 @@ type Programme = {
   category: string | null;
   duration: string | null;
   image_url: string | null;
+  short_description: string | null;
+  featured: boolean | null;
 };
 
-const trainingAreas = [
+const trainingAreaDetails = [
   {
+    name: "Information Technology",
     icon: Monitor,
-    title: "Information Technology",
     description:
       "Explore computer systems, digital applications and essential technology concepts.",
   },
   {
+    name: "Computer Programming",
     icon: Code2,
-    title: "Computer Programming",
     description:
       "Develop problem-solving abilities through programming and software development.",
   },
   {
+    name: "Web Development",
     icon: Globe2,
-    title: "Web Development",
     description:
       "Learn about designing and building websites and modern web applications.",
   },
   {
+    name: "Computer Networking",
     icon: Network,
-    title: "Computer Networking",
     description:
       "Explore how computers communicate and how digital networks are configured and managed.",
   },
   {
+    name: "Cybersecurity",
     icon: ShieldCheck,
-    title: "Cybersecurity",
     description:
       "Understand digital security principles and approaches to protecting systems and information.",
   },
@@ -114,6 +115,7 @@ export default function InnovarInstitute() {
   const [programmes, setProgrammes] = useState<Programme[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [selectedArea, setSelectedArea] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -122,37 +124,82 @@ export default function InnovarInstitute() {
       try {
         const { data, error: fetchError } = await supabase
           .from("programmes")
-          .select("id,slug,title,category,duration,image_url")
+          .select(
+            "id,slug,title,category,duration,image_url,short_description,featured",
+          )
+          .eq("institution", "institute")
           .eq("status", "published")
-          .eq("featured", true)
-          .order("created_at", { ascending: false })
-          .limit(6);
+          .order("created_at", { ascending: false });
 
         if (!active) return;
-
         if (fetchError) throw fetchError;
 
-        setProgrammes(data ?? []);
+        setProgrammes((data ?? []) as Programme[]);
         setError(false);
-      } catch (fetchError) {
+      } catch (err) {
         if (!active) return;
 
-        console.error(
-          "Failed to load Innovar Institute programmes:",
-          fetchError,
-        );
+        console.error("Failed to load Innovar Institute programmes:", err);
+
         setError(true);
       } finally {
         if (active) setLoading(false);
       }
     }
 
-    fetchProgrammes();
+    void fetchProgrammes();
 
     return () => {
       active = false;
     };
   }, []);
+
+  // Training areas are derived from published Institute programmes.
+  const categories = [
+    ...new Set(
+      programmes
+        .map((programme) => programme.category?.trim())
+        .filter((category): category is string => Boolean(category)),
+    ),
+  ];
+
+  const trainingAreas = categories.map((category) => {
+    const knownArea = trainingAreaDetails.find(
+      (area) => area.name.toLowerCase() === category.toLowerCase(),
+    );
+
+    return {
+      name: category,
+      icon: knownArea?.icon ?? BookOpen,
+      description:
+        knownArea?.description ??
+        `Explore available training programmes in ${category}.`,
+      count: programmes.filter(
+        (programme) =>
+          programme.category?.toLowerCase() === category.toLowerCase(),
+      ).length,
+    };
+  });
+
+  const featuredProgrammes = programmes
+    .filter((programme) => programme.featured === true)
+    .slice(0, 6);
+
+  const displayedProgrammes = selectedArea
+    ? programmes.filter(
+        (programme) =>
+          programme.category?.toLowerCase() === selectedArea.toLowerCase(),
+      )
+    : featuredProgrammes;
+
+  const chooseArea = (category: string) => {
+    setSelectedArea(category);
+
+    document.getElementById("featured-programmes")?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  };
 
   return (
     <>
@@ -161,7 +208,7 @@ export default function InnovarInstitute() {
         subtitle="Developing practical technical and digital skills for future opportunities."
       />
 
-      {/* Introduction */}
+      {/* INTRODUCTION */}
       <section className="bg-white px-5 py-20 sm:px-8 lg:py-24">
         <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-2">
           <div>
@@ -185,10 +232,8 @@ export default function InnovarInstitute() {
             </p>
 
             <p className="mb-8 text-sm leading-8 text-slate-600">
-              Our areas of interest include information technology, computer
-              programming, web development, networking and cybersecurity.
-              Explore our published programmes or contact the institute to
-              discuss suitable learning opportunities.
+              Explore our published training areas and programmes or contact the
+              institute to discuss suitable learning opportunities.
             </p>
 
             <div className="flex flex-wrap gap-4">
@@ -209,7 +254,6 @@ export default function InnovarInstitute() {
             </div>
           </div>
 
-          {/* Visual */}
           <div className="relative overflow-hidden rounded-3xl bg-[#101A44] p-8 text-white shadow-xl sm:p-12">
             <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-[#542080]/50 blur-3xl" />
 
@@ -255,7 +299,7 @@ export default function InnovarInstitute() {
         </div>
       </section>
 
-      {/* Training areas */}
+      {/* TRAINING AREAS */}
       <section className="bg-[#F8F9FE] px-5 py-20 sm:px-8 lg:py-24">
         <div className="mx-auto max-w-7xl">
           <div className="mx-auto mb-14 max-w-3xl text-center">
@@ -271,51 +315,75 @@ export default function InnovarInstitute() {
             <div className="mx-auto my-5 h-1 w-14 rounded-full bg-[#F5BE20]" />
 
             <p className="text-sm leading-8 text-slate-600">
-              Discover technology and digital skills areas. Contact the
-              institute to confirm which courses are currently open for
-              enrolment.
+              Discover our technology and digital skills training areas. Select
+              an area to explore its available programmes.
             </p>
           </div>
 
-          <div className="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
-            {trainingAreas.map((area) => {
-              const Icon = area.icon;
+          {loading ? (
+            <div className="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
+              {Array.from({ length: 5 }, (_, index) => (
+                <div
+                  key={index}
+                  className="h-64 animate-pulse rounded-2xl bg-slate-200"
+                />
+              ))}
+            </div>
+          ) : error ? (
+            <p className="rounded-xl bg-white p-8 text-center text-slate-600">
+              Training areas could not be loaded.
+            </p>
+          ) : trainingAreas.length === 0 ? (
+            <p className="rounded-xl bg-white p-8 text-center text-slate-600">
+              Training areas will appear once programmes are published.
+            </p>
+          ) : (
+            <div className="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
+              {trainingAreas.map((area) => {
+                const Icon = area.icon;
 
-              return (
-                <article
-                  key={area.title}
-                  className="group rounded-2xl border border-slate-100 bg-white p-8 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg motion-reduce:transform-none"
-                >
-                  <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#F1EBFA] transition-colors group-hover:bg-[#542080]">
-                    <Icon
-                      size={30}
-                      className="text-[#542080] transition-colors group-hover:text-white"
-                    />
-                  </div>
-
-                  <h3 className="mb-3 text-xl font-extrabold text-[#101A44]">
-                    {area.title}
-                  </h3>
-
-                  <p className="mb-6 text-sm leading-7 text-slate-600">
-                    {area.description}
-                  </p>
-
-                  <Link
-                    to="/contact"
-                    className="inline-flex items-center gap-2 text-sm font-bold text-[#542080] hover:text-[#B8860B]"
+                return (
+                  <article
+                    key={area.name}
+                    className="group rounded-2xl border border-slate-100 bg-white p-8 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg motion-reduce:transform-none"
                   >
-                    Enquire About Training
-                    <ArrowRight size={16} />
-                  </Link>
-                </article>
-              );
-            })}
-          </div>
+                    <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#F1EBFA] transition-colors group-hover:bg-[#542080]">
+                      <Icon
+                        size={30}
+                        className="text-[#542080] transition-colors group-hover:text-white"
+                      />
+                    </div>
+
+                    <h3 className="mb-3 text-xl font-extrabold text-[#101A44]">
+                      {area.name}
+                    </h3>
+
+                    <p className="mb-3 text-sm leading-7 text-slate-600">
+                      {area.description}
+                    </p>
+
+                    <p className="mb-6 text-xs font-semibold text-slate-500">
+                      {area.count}{" "}
+                      {area.count === 1 ? "Programme" : "Programmes"}
+                    </p>
+
+                    <button
+                      type="button"
+                      onClick={() => chooseArea(area.name)}
+                      className="inline-flex items-center gap-2 text-sm font-bold text-[#542080] hover:text-[#B8860B]"
+                    >
+                      Explore Programmes
+                      <ArrowRight size={16} />
+                    </button>
+                  </article>
+                );
+              })}
+            </div>
+          )}
         </div>
       </section>
 
-      {/* Dynamic programmes */}
+      {/* FEATURED / FILTERED PROGRAMMES */}
       <section
         id="featured-programmes"
         className="scroll-mt-28 bg-white px-5 py-20 sm:px-8 lg:py-24"
@@ -328,7 +396,7 @@ export default function InnovarInstitute() {
               </p>
 
               <h2 className="text-3xl font-extrabold text-[#101A44] sm:text-4xl">
-                Featured Programmes
+                {selectedArea ?? "Featured Programmes"}
               </h2>
 
               <div className="mt-5 h-1 w-14 rounded-full bg-[#F5BE20]" />
@@ -343,53 +411,54 @@ export default function InnovarInstitute() {
             </Link>
           </div>
 
+          {selectedArea && (
+            <button
+              type="button"
+              onClick={() => setSelectedArea(null)}
+              className="mb-8 inline-flex items-center gap-2 rounded-lg bg-[#F1EBFA] px-5 py-3 text-sm font-bold text-[#542080] hover:bg-[#E8DAF7]"
+            >
+              <ArrowRight size={16} className="rotate-180" />
+              Back to Featured Programmes
+            </button>
+          )}
+
           {loading ? (
             <div
               className="grid gap-7 md:grid-cols-2 lg:grid-cols-3"
               aria-busy="true"
-              aria-label="Loading programmes"
             >
-              {Array.from({ length: 3 }).map((_, index) => (
+              {Array.from({ length: 3 }, (_, index) => (
                 <div
                   key={index}
-                  className="overflow-hidden rounded-2xl border border-slate-100"
-                >
-                  <div className="h-48 animate-pulse bg-slate-200 motion-reduce:animate-none" />
-                  <div className="space-y-4 p-6">
-                    <div className="h-5 w-2/3 animate-pulse rounded bg-slate-200 motion-reduce:animate-none" />
-                    <div className="h-4 w-1/2 animate-pulse rounded bg-slate-200 motion-reduce:animate-none" />
-                  </div>
-                </div>
+                  className="h-80 animate-pulse rounded-2xl bg-slate-200"
+                />
               ))}
             </div>
           ) : error ? (
             <div className="rounded-2xl bg-[#F8F9FE] p-10 text-center">
               <BookOpen size={36} className="mx-auto mb-4 text-[#542080]" />
-
               <h3 className="mb-2 text-lg font-bold text-[#101A44]">
                 Programmes temporarily unavailable
               </h3>
-
               <p className="text-sm text-slate-600">
                 Please contact Innovar Institute for programme information.
               </p>
             </div>
-          ) : programmes.length === 0 ? (
+          ) : displayedProgrammes.length === 0 ? (
             <div className="rounded-2xl bg-[#F8F9FE] p-10 text-center">
               <BookOpen size={36} className="mx-auto mb-4 text-[#542080]" />
-
               <h3 className="mb-2 text-lg font-bold text-[#101A44]">
                 Programme Information
               </h3>
-
-              <p className="mx-auto max-w-xl text-sm leading-7 text-slate-600">
-                Featured programmes will appear here when published. Contact the
-                institute to enquire about available training.
+              <p className="text-sm leading-7 text-slate-600">
+                {selectedArea
+                  ? "No published programmes are available in this training area."
+                  : "Featured programmes will appear here when published."}
               </p>
             </div>
           ) : (
             <div className="grid gap-7 md:grid-cols-2 lg:grid-cols-3">
-              {programmes.map((programme) => (
+              {displayedProgrammes.map((programme) => (
                 <article
                   key={programme.id}
                   className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl motion-reduce:transform-none"
@@ -422,6 +491,12 @@ export default function InnovarInstitute() {
                       {programme.title}
                     </h3>
 
+                    {programme.short_description && (
+                      <p className="mb-4 text-sm leading-7 text-slate-600">
+                        {programme.short_description}
+                      </p>
+                    )}
+
                     {programme.duration && (
                       <p className="mb-5 text-sm text-slate-600">
                         Duration: {programme.duration}
@@ -432,7 +507,7 @@ export default function InnovarInstitute() {
                       to={`/programmes/${programme.slug}`}
                       className="mt-auto inline-flex items-center gap-2 border-t border-slate-100 pt-4 text-sm font-bold text-[#542080] hover:text-[#B8860B]"
                     >
-                      View Programme
+                      Read More
                       <ArrowRight size={16} />
                     </Link>
                   </div>
@@ -453,7 +528,7 @@ export default function InnovarInstitute() {
         </div>
       </section>
 
-      {/* Benefits */}
+      {/* BENEFITS */}
       <section className="bg-[#F8F9FE] px-5 py-20 sm:px-8 lg:py-24">
         <div className="mx-auto max-w-7xl">
           <div className="mx-auto mb-14 max-w-3xl text-center">
@@ -495,7 +570,7 @@ export default function InnovarInstitute() {
         </div>
       </section>
 
-      {/* Enquiry process */}
+      {/* ENQUIRY PROCESS */}
       <section className="bg-white px-5 py-20 sm:px-8 lg:py-24">
         <div className="mx-auto max-w-7xl">
           <div className="mb-14 text-center">
@@ -571,4 +646,3 @@ export default function InnovarInstitute() {
     </>
   );
 }
-
