@@ -192,23 +192,12 @@ const sports: {
     icon: Activity,
   },
   {
-    name: "Karate",
-    category: "Martial Arts & Fitness",
-    description: "Self-discipline, respect, focus and controlled technique.",
-    icon: Swords,
-  },
-  {
     name: "Taekwondo",
     category: "Martial Arts & Fitness",
     description: "Balance, coordination, self-control and martial arts skills.",
     icon: Swords,
   },
-  {
-    name: "Judo",
-    category: "Martial Arts & Fitness",
-    description: "Respect, balance, safe movement and self-discipline.",
-    icon: Medal,
-  },
+
   {
     name: "Skating",
     category: "Martial Arts & Fitness",

@@ -2,12 +2,75 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/public/innovar-favicon.ico" />
+
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <link rel="icon" type="image/x-icon" href="/innovar-favicon.ico" />
+
+    <meta name="theme-color" content="#101A44" />
+
     <title>Innovar International School</title>
+
+    <!-- Botpress Webchat Styles -->
+    <link
+      rel="stylesheet"
+      href="https://vdk-viber-runtime-prod.bot.botpress.host/edge/webchat.css"
+    />
   </head>
+
   <body>
     <div id="root"></div>
+
+    <!-- React Application -->
     <script type="module" src="/src/main.tsx"></script>
+
+    <!-- Innovar AI Assistant -->
+    <script>
+      (function () {
+        const baseUrl = "https://vdk-viber-runtime-prod.bot.botpress.host";
+
+        const botId = "ea12cd75-ea71-49da-a965-3d38dd444222";
+
+        const script = document.createElement("script");
+
+        script.src = `${baseUrl}/edge/webchat.js`;
+        script.async = true;
+
+        script.onload = async function () {
+          try {
+            const response = await fetch(
+              `${baseUrl}/edge/bots/${botId}/config`,
+            );
+
+            if (!response.ok) {
+              throw new Error(
+                `Chatbot configuration failed: ${response.status}`,
+              );
+            }
+
+            const { webchat } = await response.json();
+
+            if (!window.VdkEdgeWebchat || !webchat) {
+              throw new Error("Chatbot configuration is unavailable.");
+            }
+
+            window.VdkEdgeWebchat.mount({
+              ...webchat,
+              mode: "bubble",
+              baseUrl: baseUrl,
+              botId: botId,
+            });
+          } catch (error) {
+            console.error("Innovar Assistant initialization failed:", error);
+          }
+        };
+
+        script.onerror = function () {
+          console.error("Unable to load Innovar AI Assistant.");
+        };
+
+        document.body.appendChild(script);
+      })();
+    </script>
   </body>
 </html>

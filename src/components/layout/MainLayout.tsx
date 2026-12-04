@@ -4,7 +4,7 @@ import Navbar from "./NavBar";
 import Footer from "./Footer";
 import BackToTop from "../common/BackToTop";
 // import { FaWhatsapp } from "react-icons/fa";
-import ChatBot from "../common/ChatBot";
+// import ChatBot from "../common/ChatBot";
 
 export default function MainLayout() {
   return (
@@ -26,7 +26,7 @@ export default function MainLayout() {
       >
         <FaWhatsapp size={30} />
       </a> */}
-      <ChatBot />
+      {/* <ChatBot /> */}
       <BackToTop />
     </>
   );

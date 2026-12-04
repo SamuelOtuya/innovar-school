@@ -1,3 +1,4 @@
+import AdmissionsPopup from "../components/common/AdmissionsPopup";
 import AboutPreview from "../components/home/AboutPreview";
 import CounterSection from "../components/home/CounterSection";
 import CoursesSection from "../components/home/CoursesSection";
@@ -19,6 +20,7 @@ export default function Home() {
       <CounterSection />
       <NewsSection />
       <CTABanner />
+      <AdmissionsPopup />
     </>
   );
 }

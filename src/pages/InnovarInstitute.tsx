@@ -1,17 +1,21 @@
-﻿import { useEffect, useState } from "react";
+﻿
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+
 import {
   ArrowRight,
   BookOpen,
   CheckCircle2,
+  Clock3,
   Code2,
-  ExternalLink,
   Globe2,
+  GraduationCap,
   ImageIcon,
   Laptop,
   Lightbulb,
   Monitor,
   Network,
+  Search,
   ShieldCheck,
   Users,
   Wrench,
@@ -19,6 +23,10 @@ import {
 
 import PageHeader from "../components/common/PageHeader";
 import { supabase } from "../services/supabase";
+
+// --------------------------------------------------
+// TYPES
+// --------------------------------------------------
 
 type Programme = {
   id: string;
@@ -30,6 +38,10 @@ type Programme = {
   short_description: string | null;
   featured: boolean | null;
 };
+
+// --------------------------------------------------
+// TRAINING AREA CONFIGURATION
+// --------------------------------------------------
 
 const trainingAreaDetails = [
   {
@@ -48,13 +60,13 @@ const trainingAreaDetails = [
     name: "Web Development",
     icon: Globe2,
     description:
-      "Learn about designing and building websites and modern web applications.",
+      "Learn to design and build websites and modern web applications.",
   },
   {
     name: "Computer Networking",
     icon: Network,
     description:
-      "Explore how computers communicate and how digital networks are configured and managed.",
+      "Explore computer networks, connectivity and network management.",
   },
   {
     name: "Cybersecurity",
@@ -81,7 +93,7 @@ const benefits = [
     icon: Lightbulb,
     title: "Problem-Solving",
     description:
-      "Develop analytical thinking, creativity and confidence when approaching technical challenges.",
+      "Develop analytical thinking, creativity and confidence in approaching technical challenges.",
   },
   {
     icon: Users,
@@ -94,33 +106,67 @@ const benefits = [
 const enquirySteps = [
   {
     number: "01",
-    title: "Explore",
-    description: "Review the training areas and published programmes.",
+    title: "Explore Programmes",
+    description:
+      "Review the available training areas and identify a programme that matches your interests.",
   },
   {
     number: "02",
-    title: "Enquire",
+    title: "Confirm Requirements",
     description:
-      "Contact Innovar to confirm course details, fees and entry requirements.",
+      "Contact our team to confirm programme details, fees, entry requirements and training arrangements.",
   },
   {
     number: "03",
-    title: "Apply",
+    title: "Submit Application",
     description:
-      "Follow the relevant admissions process once your preferred programme is confirmed.",
+      "Complete the dedicated Innovar Institute application form and await further guidance.",
   },
 ];
 
+// --------------------------------------------------
+// HELPERS
+// --------------------------------------------------
+
+const instituteApplyUrl = "/apply?institution=institute";
+
+function getProgrammeApplyUrl(slug: string) {
+  return `${instituteApplyUrl}&programme=${encodeURIComponent(slug)}`;
+}
+
+function normaliseCategory(category: string | null) {
+  return category?.trim().toLowerCase() ?? "";
+}
+
+// --------------------------------------------------
+// MAIN COMPONENT
+// --------------------------------------------------
+
 export default function InnovarInstitute() {
-  const [programmes, setProgrammes] = useState<Programme[]>([]);
+  const [programmes, setProgrammes] =
+    useState<Programme[]>([]);
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
-  const [selectedArea, setSelectedArea] = useState<string | null>(null);
+  const [retryCount, setRetryCount] = useState(0);
+
+  const [selectedArea, setSelectedArea] =
+    useState<string | null>(null);
+
+  const [showAll, setShowAll] = useState(false);
+  const [search, setSearch] = useState("");
+
+  // --------------------------------------------------
+  // LOAD PUBLISHED INSTITUTE PROGRAMMES
+  // --------------------------------------------------
 
   useEffect(() => {
     let active = true;
 
     async function fetchProgrammes() {
+      setLoading(true);
+      setError(false);
+
       try {
         const { data, error: fetchError } = await supabase
           .from("programmes")
@@ -131,15 +177,17 @@ export default function InnovarInstitute() {
           .eq("status", "published")
           .order("created_at", { ascending: false });
 
-        if (!active) return;
         if (fetchError) throw fetchError;
+        if (!active) return;
 
         setProgrammes((data ?? []) as Programme[]);
-        setError(false);
       } catch (err) {
         if (!active) return;
 
-        console.error("Failed to load Innovar Institute programmes:", err);
+        console.error(
+          "Failed to load Innovar Institute programmes:",
+          err,
+        );
 
         setError(true);
       } finally {
@@ -152,20 +200,34 @@ export default function InnovarInstitute() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [retryCount]);
 
-  // Training areas are derived from published Institute programmes.
-  const categories = [
-    ...new Set(
-      programmes
-        .map((programme) => programme.category?.trim())
-        .filter((category): category is string => Boolean(category)),
-    ),
-  ];
+  // --------------------------------------------------
+  // DERIVE TRAINING AREAS
+  // --------------------------------------------------
+
+  const categoryMap = new Map<string, string>();
+
+  programmes.forEach((programme) => {
+    const category = programme.category?.trim();
+
+    if (category) {
+      const key = category.toLowerCase();
+
+      if (!categoryMap.has(key)) {
+        categoryMap.set(key, category);
+      }
+    }
+  });
+
+  const categories = Array.from(
+    categoryMap.values(),
+  ).sort((a, b) => a.localeCompare(b));
 
   const trainingAreas = categories.map((category) => {
     const knownArea = trainingAreaDetails.find(
-      (area) => area.name.toLowerCase() === category.toLowerCase(),
+      (area) =>
+        area.name.toLowerCase() === category.toLowerCase(),
     );
 
     return {
@@ -176,106 +238,189 @@ export default function InnovarInstitute() {
         `Explore available training programmes in ${category}.`,
       count: programmes.filter(
         (programme) =>
-          programme.category?.toLowerCase() === category.toLowerCase(),
+          normaliseCategory(programme.category) ===
+          category.toLowerCase(),
       ).length,
     };
   });
 
-  const featuredProgrammes = programmes
-    .filter((programme) => programme.featured === true)
-    .slice(0, 6);
+  // --------------------------------------------------
+  // FILTER AND SEARCH PROGRAMMES
+  // --------------------------------------------------
 
-  const displayedProgrammes = selectedArea
-    ? programmes.filter(
-        (programme) =>
-          programme.category?.toLowerCase() === selectedArea.toLowerCase(),
-      )
-    : featuredProgrammes;
+  const featuredProgrammes = programmes.filter(
+    (programme) => programme.featured === true,
+  );
 
-  const chooseArea = (category: string) => {
+  const searchTerm = search.trim().toLowerCase();
+
+  const filteredProgrammes = programmes.filter(
+    (programme) => {
+      const matchesCategory =
+        !selectedArea ||
+        normaliseCategory(programme.category) ===
+          selectedArea.toLowerCase();
+
+      const matchesSearch =
+        !searchTerm ||
+        [
+          programme.title,
+          programme.category,
+          programme.short_description,
+          programme.duration,
+        ].some((value) =>
+          value?.toLowerCase().includes(searchTerm),
+        );
+
+      return matchesCategory && matchesSearch;
+    },
+  );
+
+  const displayedProgrammes =
+    selectedArea || searchTerm || showAll
+      ? filteredProgrammes
+      : (
+          featuredProgrammes.length > 0
+            ? featuredProgrammes
+            : programmes
+        ).slice(0, 6);
+
+  const programmeHeading = selectedArea
+    ? selectedArea
+    : showAll || searchTerm
+      ? "Available Programmes"
+      : featuredProgrammes.length > 0
+        ? "Featured Programmes"
+        : "Available Programmes";
+
+  function scrollToProgrammes() {
+    document
+      .getElementById("featured-programmes")
+      ?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+  }
+
+  function chooseArea(category: string) {
     setSelectedArea(category);
+    setSearch("");
+    setShowAll(true);
+    scrollToProgrammes();
+  }
 
-    document.getElementById("featured-programmes")?.scrollIntoView({
-      behavior: "smooth",
-      block: "start",
-    });
-  };
+  function browseAll() {
+    setSelectedArea(null);
+    setSearch("");
+    setShowAll(true);
+    scrollToProgrammes();
+  }
+
+  function resetFilters() {
+    setSelectedArea(null);
+    setSearch("");
+    setShowAll(false);
+  }
+
+  // --------------------------------------------------
+  // RENDER
+  // --------------------------------------------------
 
   return (
     <>
       <PageHeader
         title="Innovar Institute"
-        subtitle="Developing practical technical and digital skills for future opportunities."
+        subtitle="Practical technical and digital skills for future opportunities."
       />
 
       {/* INTRODUCTION */}
-      <section className="bg-white px-5 py-20 sm:px-8 lg:py-24">
-        <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-2">
+
+      <section className="bg-white px-5 py-12 sm:px-8 lg:py-20">
+        <div className="mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-[1.15fr_0.85fr]">
+
           <div>
             <p className="mb-3 text-xs font-extrabold uppercase tracking-[0.2em] text-[#542080]">
-              Welcome to Innovar Institute
+              Technical & Professional Training
             </p>
 
-            <h2 className="mb-6 text-3xl font-extrabold leading-tight text-[#101A44] sm:text-4xl lg:text-5xl">
+            <h2 className="text-3xl font-extrabold leading-tight text-[#101A44] sm:text-4xl lg:text-5xl">
               Practical Skills.
               <span className="block text-[#542080]">
                 Future Opportunities.
               </span>
             </h2>
 
-            <div className="mb-7 h-1 w-14 rounded-full bg-[#F5BE20]" />
+            <div className="my-6 h-1 w-14 rounded-full bg-[#F5BE20]" />
 
-            <p className="mb-5 text-base leading-8 text-slate-600">
-              Innovar Institute is the technical and skills training arm of
-              Innovar, with a focus on technology, digital competencies and
-              career-oriented learning.
+            <p className="max-w-2xl text-base leading-8 text-slate-600">
+              Innovar Institute is the technical and
+              skills training arm of Innovar, with a
+              focus on technology, digital competencies
+              and career-oriented learning.
             </p>
 
-            <p className="mb-8 text-sm leading-8 text-slate-600">
-              Explore our published training areas and programmes or contact the
-              institute to discuss suitable learning opportunities.
+            <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-600">
+              Discover available programmes, explore
+              your interests and develop practical
+              skills through technology-focused learning.
             </p>
 
-            <div className="flex flex-wrap gap-4">
-              <a
-                href="#featured-programmes"
-                className="inline-flex items-center gap-2 rounded-lg bg-[#542080] px-6 py-3.5 text-sm font-bold text-white transition-colors hover:bg-[#3C1461]"
+            <div className="mt-8 flex flex-wrap gap-3">
+              <button
+                type="button"
+                onClick={browseAll}
+                className="inline-flex items-center gap-2 rounded-xl bg-[#542080] px-6 py-3.5 text-sm font-bold text-white transition hover:bg-[#401663]"
               >
                 Explore Programmes
                 <ArrowRight size={17} />
-              </a>
+              </button>
 
               <Link
-                to="/contact"
-                className="inline-flex items-center gap-2 rounded-lg border border-[#542080] px-6 py-3.5 text-sm font-bold text-[#542080] transition-colors hover:bg-[#F1EBFA]"
+                to={instituteApplyUrl}
+                className="inline-flex items-center gap-2 rounded-xl bg-[#F5BE20] px-6 py-3.5 text-sm font-extrabold text-[#101A44] transition hover:bg-[#e5ae12]"
               >
-                Enquire Now
+                <GraduationCap size={19} />
+                Apply Now
               </Link>
             </div>
+
+            <Link
+              to="/contact"
+              className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-slate-500 transition hover:text-[#542080]"
+            >
+              Need more information? Contact us
+              <ArrowRight size={15} />
+            </Link>
           </div>
 
-          <div className="relative overflow-hidden rounded-3xl bg-[#101A44] p-8 text-white shadow-xl sm:p-12">
-            <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-[#542080]/50 blur-3xl" />
+          {/* INTRODUCTION PANEL */}
+
+          <div className="relative overflow-hidden rounded-3xl bg-[#101A44] p-7 text-white sm:p-10">
+            <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-[#542080]/40 blur-3xl" />
 
             <div className="relative">
-              <div className="mb-8 flex h-16 w-16 items-center justify-center rounded-2xl bg-white/10">
-                <Code2 size={34} className="text-[#F5BE20]" />
+              <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-white/10">
+                <Code2
+                  size={30}
+                  className="text-[#F5BE20]"
+                />
               </div>
 
-              <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[#F5BE20]">
+              <p className="mb-3 text-xs font-bold uppercase tracking-widest text-[#F5BE20]">
                 Learn. Create. Innovate.
               </p>
 
-              <h3 className="mb-6 text-3xl font-extrabold leading-tight">
+              <h3 className="text-2xl font-extrabold leading-tight sm:text-3xl">
                 Develop Skills for a Digital World
               </h3>
 
-              <p className="mb-8 text-sm leading-8 text-white/75">
-                Explore technology-focused learning areas and discover
-                opportunities to strengthen your technical knowledge.
+              <p className="mt-4 text-sm leading-7 text-white/75">
+                Build technical knowledge, strengthen
+                your digital capabilities and explore
+                practical learning opportunities.
               </p>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="mt-6 grid grid-cols-2 gap-3">
                 {[
                   "Technology",
                   "Programming",
@@ -284,98 +429,161 @@ export default function InnovarInstitute() {
                 ].map((item) => (
                   <div
                     key={item}
-                    className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 p-4"
+                    className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 p-3"
                   >
                     <CheckCircle2
-                      size={17}
+                      size={16}
                       className="shrink-0 text-[#F5BE20]"
                     />
-                    <span className="text-xs font-semibold">{item}</span>
+
+                    <span className="text-xs font-semibold">
+                      {item}
+                    </span>
                   </div>
                 ))}
               </div>
+
+              {!loading && !error && programmes.length > 0 && (
+                <div className="mt-7 grid grid-cols-2 gap-4 border-t border-white/10 pt-6">
+                  <div>
+                    <p className="text-3xl font-black text-[#F5BE20]">
+                      {programmes.length}
+                    </p>
+
+                    <p className="mt-1 text-xs text-white/70">
+                      Published Programmes
+                    </p>
+                  </div>
+
+                  <div>
+                    <p className="text-3xl font-black text-[#F5BE20]">
+                      {trainingAreas.length}
+                    </p>
+
+                    <p className="mt-1 text-xs text-white/70">
+                      Training Areas
+                    </p>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </div>
       </section>
 
       {/* TRAINING AREAS */}
-      <section className="bg-[#F8F9FE] px-5 py-20 sm:px-8 lg:py-24">
+
+      <section className="bg-[#F8F9FE] px-5 py-12 sm:px-8 lg:py-16">
         <div className="mx-auto max-w-7xl">
-          <div className="mx-auto mb-14 max-w-3xl text-center">
+          <div className="mb-9 max-w-3xl">
             <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[#542080]">
               Areas of Learning
             </p>
 
             <h2 className="text-3xl font-extrabold text-[#101A44] sm:text-4xl">
-              Explore Our
-              <span className="text-[#542080]"> Training Areas</span>
+              Explore Our Training Areas
             </h2>
 
-            <div className="mx-auto my-5 h-1 w-14 rounded-full bg-[#F5BE20]" />
-
-            <p className="text-sm leading-8 text-slate-600">
-              Discover our technology and digital skills training areas. Select
-              an area to explore its available programmes.
+            <p className="mt-4 text-sm leading-7 text-slate-600">
+              Select a training area to discover its
+              available programmes.
             </p>
           </div>
 
           {loading ? (
-            <div className="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
-              {Array.from({ length: 5 }, (_, index) => (
-                <div
-                  key={index}
-                  className="h-64 animate-pulse rounded-2xl bg-slate-200"
-                />
-              ))}
+            <div
+              aria-busy="true"
+              className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
+            >
+              {Array.from(
+                { length: 3 },
+                (_, index) => (
+                  <div
+                    key={index}
+                    className="h-44 animate-pulse rounded-2xl bg-slate-200"
+                  />
+                ),
+              )}
             </div>
           ) : error ? (
-            <p className="rounded-xl bg-white p-8 text-center text-slate-600">
-              Training areas could not be loaded.
-            </p>
+            <div
+              role="alert"
+              className="rounded-2xl border border-slate-100 bg-white p-8 text-center"
+            >
+              <p className="text-sm text-slate-600">
+                Training areas could not be loaded.
+              </p>
+
+              <button
+                type="button"
+                onClick={() =>
+                  setRetryCount((previous) => previous + 1)
+                }
+                className="mt-4 text-sm font-bold text-[#542080] hover:underline"
+              >
+                Try Again
+              </button>
+            </div>
           ) : trainingAreas.length === 0 ? (
-            <p className="rounded-xl bg-white p-8 text-center text-slate-600">
-              Training areas will appear once programmes are published.
-            </p>
+            <div className="rounded-2xl bg-white p-8 text-center">
+              <BookOpen
+                size={32}
+                className="mx-auto mb-4 text-[#542080]"
+              />
+
+              <p className="text-sm text-slate-600">
+                Training areas will appear once
+                programmes are published.
+              </p>
+            </div>
           ) : (
-            <div className="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {trainingAreas.map((area) => {
                 const Icon = area.icon;
 
                 return (
-                  <article
+                  <button
                     key={area.name}
-                    className="group rounded-2xl border border-slate-100 bg-white p-8 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg motion-reduce:transform-none"
+                    type="button"
+                    onClick={() => chooseArea(area.name)}
+                    aria-pressed={
+                      selectedArea === area.name
+                    }
+                    className={`group flex h-full flex-col rounded-2xl border bg-white p-6 text-left transition hover:border-purple-200 hover:shadow-md ${
+                      selectedArea === area.name
+                        ? "border-[#542080] ring-1 ring-[#542080]"
+                        : "border-slate-100"
+                    }`}
                   >
-                    <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#F1EBFA] transition-colors group-hover:bg-[#542080]">
-                      <Icon
-                        size={30}
-                        className="text-[#542080] transition-colors group-hover:text-white"
-                      />
+                    <div className="mb-5 flex items-center justify-between gap-3">
+                      <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#F1EBFA] text-[#542080] transition group-hover:bg-[#542080] group-hover:text-white">
+                        <Icon size={24} />
+                      </div>
+
+                      <span className="rounded-full bg-slate-100 px-3 py-1 text-[11px] font-bold text-slate-600">
+                        {area.count}{" "}
+                        {area.count === 1
+                          ? "Programme"
+                          : "Programmes"}
+                      </span>
                     </div>
 
-                    <h3 className="mb-3 text-xl font-extrabold text-[#101A44]">
+                    <h3 className="text-lg font-extrabold text-[#101A44]">
                       {area.name}
                     </h3>
 
-                    <p className="mb-3 text-sm leading-7 text-slate-600">
+                    <p className="mb-5 mt-3 text-sm leading-6 text-slate-600">
                       {area.description}
                     </p>
 
-                    <p className="mb-6 text-xs font-semibold text-slate-500">
-                      {area.count}{" "}
-                      {area.count === 1 ? "Programme" : "Programmes"}
-                    </p>
-
-                    <button
-                      type="button"
-                      onClick={() => chooseArea(area.name)}
-                      className="inline-flex items-center gap-2 text-sm font-bold text-[#542080] hover:text-[#B8860B]"
-                    >
-                      Explore Programmes
-                      <ArrowRight size={16} />
-                    </button>
-                  </article>
+                    <span className="mt-auto inline-flex items-center gap-2 text-sm font-bold text-[#542080]">
+                      Explore Area
+                      <ArrowRight
+                        size={16}
+                        className="transition group-hover:translate-x-1"
+                      />
+                    </span>
+                  </button>
                 );
               })}
             </div>
@@ -383,92 +591,206 @@ export default function InnovarInstitute() {
         </div>
       </section>
 
-      {/* FEATURED / FILTERED PROGRAMMES */}
+      {/* PROGRAMMES */}
+
       <section
         id="featured-programmes"
-        className="scroll-mt-28 bg-white px-5 py-20 sm:px-8 lg:py-24"
+        className="scroll-mt-28 bg-white px-5 py-12 sm:px-8 lg:py-20"
       >
         <div className="mx-auto max-w-7xl">
-          <div className="mb-12 flex flex-col justify-between gap-5 md:flex-row md:items-end">
+
+          <div className="mb-8 flex flex-col justify-between gap-5 md:flex-row md:items-end">
             <div>
               <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[#542080]">
-                Discover Your Next Step
+                Find Your Next Opportunity
               </p>
 
               <h2 className="text-3xl font-extrabold text-[#101A44] sm:text-4xl">
-                {selectedArea ?? "Featured Programmes"}
+                {programmeHeading}
               </h2>
 
-              <div className="mt-5 h-1 w-14 rounded-full bg-[#F5BE20]" />
+              <div className="mt-4 h-1 w-14 rounded-full bg-[#F5BE20]" />
             </div>
 
             <Link
               to="/courses"
-              className="inline-flex items-center gap-2 text-sm font-bold text-[#542080] hover:text-[#B8860B]"
+              className="inline-flex items-center gap-2 text-sm font-bold text-[#542080] hover:underline"
             >
-              View All Programmes
-              <ArrowRight size={18} />
+              View Course Catalogue
+              <ArrowRight size={17} />
             </Link>
           </div>
 
-          {selectedArea && (
-            <button
-              type="button"
-              onClick={() => setSelectedArea(null)}
-              className="mb-8 inline-flex items-center gap-2 rounded-lg bg-[#F1EBFA] px-5 py-3 text-sm font-bold text-[#542080] hover:bg-[#E8DAF7]"
-            >
-              <ArrowRight size={16} className="rotate-180" />
-              Back to Featured Programmes
-            </button>
+          {/* SEARCH AND FILTERS */}
+
+          {!loading && !error && programmes.length > 0 && (
+            <div className="mb-8 rounded-2xl border border-slate-100 bg-[#F8F9FE] p-4 sm:p-5">
+              <div className="flex flex-col gap-4 lg:flex-row">
+
+                <div className="relative flex-1">
+                  <Search
+                    size={19}
+                    className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+                  />
+
+                  <input
+                    type="search"
+                    value={search}
+                    onChange={(event) =>
+                      setSearch(event.target.value)
+                    }
+                    aria-label="Search Institute programmes"
+                    placeholder="Search programmes..."
+                    className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-11 pr-4 text-sm text-[#101A44] outline-none transition focus:border-[#542080] focus:ring-2 focus:ring-purple-100"
+                  />
+                </div>
+
+                <select
+                  value={selectedArea ?? ""}
+                  aria-label="Filter by training area"
+                  onChange={(event) => {
+                    setSelectedArea(
+                      event.target.value || null,
+                    );
+                    setShowAll(true);
+                  }}
+                  className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-[#101A44] outline-none focus:border-[#542080] lg:min-w-56"
+                >
+                  <option value="">
+                    All Training Areas
+                  </option>
+
+                  {categories.map((category) => (
+                    <option
+                      key={category}
+                      value={category}
+                    >
+                      {category}
+                    </option>
+                  ))}
+                </select>
+
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-600 hover:bg-slate-100"
+                >
+                  Reset
+                </button>
+              </div>
+
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                <p
+                  aria-live="polite"
+                  className="text-xs font-medium text-slate-500"
+                >
+                  Showing {displayedProgrammes.length} of{" "}
+                  {programmes.length} published programmes
+                </p>
+
+                {!showAll && !selectedArea && !searchTerm && (
+                  <button
+                    type="button"
+                    onClick={browseAll}
+                    className="text-xs font-bold text-[#542080] hover:underline"
+                  >
+                    Show All Programmes
+                  </button>
+                )}
+              </div>
+            </div>
           )}
+
+          {/* PROGRAMME LOADING STATE */}
 
           {loading ? (
             <div
-              className="grid gap-7 md:grid-cols-2 lg:grid-cols-3"
               aria-busy="true"
+              className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
             >
-              {Array.from({ length: 3 }, (_, index) => (
-                <div
-                  key={index}
-                  className="h-80 animate-pulse rounded-2xl bg-slate-200"
-                />
-              ))}
+              {Array.from(
+                { length: 3 },
+                (_, index) => (
+                  <div
+                    key={index}
+                    className="h-80 animate-pulse rounded-2xl bg-slate-200"
+                  />
+                ),
+              )}
             </div>
           ) : error ? (
-            <div className="rounded-2xl bg-[#F8F9FE] p-10 text-center">
-              <BookOpen size={36} className="mx-auto mb-4 text-[#542080]" />
-              <h3 className="mb-2 text-lg font-bold text-[#101A44]">
-                Programmes temporarily unavailable
+            <div
+              role="alert"
+              className="rounded-2xl bg-[#F8F9FE] p-10 text-center"
+            >
+              <BookOpen
+                size={36}
+                className="mx-auto mb-4 text-[#542080]"
+              />
+
+              <h3 className="text-lg font-bold text-[#101A44]">
+                Programmes Temporarily Unavailable
               </h3>
-              <p className="text-sm text-slate-600">
-                Please contact Innovar Institute for programme information.
+
+              <p className="mt-3 text-sm text-slate-600">
+                Please try again or contact Innovar
+                Institute for programme information.
               </p>
+
+              <button
+                type="button"
+                onClick={() =>
+                  setRetryCount((previous) => previous + 1)
+                }
+                className="mt-5 rounded-xl bg-[#542080] px-6 py-3 text-sm font-bold text-white hover:bg-[#401663]"
+              >
+                Try Again
+              </button>
             </div>
           ) : displayedProgrammes.length === 0 ? (
             <div className="rounded-2xl bg-[#F8F9FE] p-10 text-center">
-              <BookOpen size={36} className="mx-auto mb-4 text-[#542080]" />
-              <h3 className="mb-2 text-lg font-bold text-[#101A44]">
-                Programme Information
+              <Search
+                size={34}
+                className="mx-auto mb-4 text-[#542080]"
+              />
+
+              <h3 className="text-lg font-bold text-[#101A44]">
+                {programmes.length === 0
+                  ? "Programme Information"
+                  : "No Matching Programmes"}
               </h3>
-              <p className="text-sm leading-7 text-slate-600">
-                {selectedArea
-                  ? "No published programmes are available in this training area."
-                  : "Featured programmes will appear here when published."}
+
+              <p className="mt-3 text-sm leading-7 text-slate-600">
+                {programmes.length === 0
+                  ? "Available programmes will appear here once published."
+                  : "Try a different search term or select another training area."}
               </p>
+
+              {programmes.length > 0 && (
+                <button
+                  type="button"
+                  onClick={browseAll}
+                  className="mt-5 text-sm font-bold text-[#542080] hover:underline"
+                >
+                  View All Programmes
+                </button>
+              )}
             </div>
           ) : (
-            <div className="grid gap-7 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {displayedProgrammes.map((programme) => (
                 <article
                   key={programme.id}
-                  className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl motion-reduce:transform-none"
+                  className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm transition hover:shadow-lg"
                 >
+                  {/* PROGRAMME IMAGE */}
+
                   <Link
                     to={`/programmes/${programme.slug}`}
-                    className="block"
                     aria-label={`View ${programme.title}`}
+                    className="relative block"
                   >
-                    <div className="flex h-52 items-center justify-center overflow-hidden bg-[#F1EBFA]">
+                    <div className="flex h-48 items-center justify-center overflow-hidden bg-[#F1EBFA]">
                       {programme.image_url ? (
                         <img
                           src={programme.image_url}
@@ -477,61 +799,104 @@ export default function InnovarInstitute() {
                           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transform-none"
                         />
                       ) : (
-                        <ImageIcon size={42} className="text-[#542080]/40" />
+                        <ImageIcon
+                          size={40}
+                          className="text-[#542080]/40"
+                        />
                       )}
                     </div>
+
+                    {programme.featured && (
+                      <span className="absolute left-4 top-4 rounded-lg bg-[#F5BE20] px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wide text-[#101A44]">
+                        Featured
+                      </span>
+                    )}
                   </Link>
 
+                  {/* PROGRAMME CONTENT */}
+
                   <div className="flex flex-1 flex-col p-6">
-                    <span className="mb-4 self-start rounded-full bg-[#F1EBFA] px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wide text-[#542080]">
+                    <span className="mb-3 self-start rounded-md bg-[#F1EBFA] px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wide text-[#542080]">
                       {programme.category || "Training"}
                     </span>
 
-                    <h3 className="mb-3 text-lg font-extrabold text-[#101A44]">
-                      {programme.title}
+                    <h3 className="text-lg font-extrabold leading-snug text-[#101A44]">
+                      <Link
+                        to={`/programmes/${programme.slug}`}
+                        className="hover:text-[#542080]"
+                      >
+                        {programme.title}
+                      </Link>
                     </h3>
 
                     {programme.short_description && (
-                      <p className="mb-4 text-sm leading-7 text-slate-600">
+                      <p className="mb-4 mt-3 line-clamp-3 text-sm leading-7 text-slate-600">
                         {programme.short_description}
                       </p>
                     )}
 
                     {programme.duration && (
-                      <p className="mb-5 text-sm text-slate-600">
+                      <div className="mb-5 mt-3 flex items-center gap-2 text-xs font-medium text-slate-500">
+                        <Clock3
+                          size={16}
+                          className="text-[#542080]"
+                        />
                         Duration: {programme.duration}
-                      </p>
+                      </div>
                     )}
 
-                    <Link
-                      to={`/programmes/${programme.slug}`}
-                      className="mt-auto inline-flex items-center gap-2 border-t border-slate-100 pt-4 text-sm font-bold text-[#542080] hover:text-[#B8860B]"
-                    >
-                      Read More
-                      <ArrowRight size={16} />
-                    </Link>
+                    {/* PROGRAMME ACTIONS */}
+
+                    <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-5">
+                      <Link
+                        to={`/programmes/${programme.slug}`}
+                        className="inline-flex items-center gap-1.5 text-sm font-bold text-[#542080] hover:underline"
+                      >
+                        View Details
+                        <ArrowRight size={15} />
+                      </Link>
+
+                      <Link
+                        to={getProgrammeApplyUrl(
+                          programme.slug,
+                        )}
+                        className="inline-flex items-center gap-2 rounded-lg bg-[#542080] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#401663]"
+                      >
+                        Apply Now
+                        <ArrowRight size={14} />
+                      </Link>
+                    </div>
                   </div>
                 </article>
               ))}
             </div>
           )}
 
-          <div className="mt-12 text-center">
-            <Link
-              to="/courses"
-              className="inline-flex items-center gap-3 rounded-lg bg-[#542080] px-8 py-4 text-sm font-bold text-white transition-colors hover:bg-[#3C1461]"
-            >
-              Browse All Programmes
-              <ArrowRight size={18} />
-            </Link>
-          </div>
+          {!loading &&
+            !error &&
+            !showAll &&
+            !selectedArea &&
+            !searchTerm &&
+            displayedProgrammes.length < programmes.length && (
+              <div className="mt-10 text-center">
+                <button
+                  type="button"
+                  onClick={browseAll}
+                  className="inline-flex items-center gap-2 rounded-xl border border-[#542080] px-7 py-3.5 text-sm font-bold text-[#542080] transition hover:bg-[#F1EBFA]"
+                >
+                  Browse All Programmes
+                  <ArrowRight size={17} />
+                </button>
+              </div>
+            )}
         </div>
       </section>
 
-      {/* BENEFITS */}
-      <section className="bg-[#F8F9FE] px-5 py-20 sm:px-8 lg:py-24">
+      {/* LEARNING BENEFITS */}
+
+      <section className="bg-[#F8F9FE] px-5 py-12 sm:px-8 lg:py-16">
         <div className="mx-auto max-w-7xl">
-          <div className="mx-auto mb-14 max-w-3xl text-center">
+          <div className="mb-9 max-w-3xl">
             <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[#542080]">
               The Learning Experience
             </p>
@@ -540,27 +905,30 @@ export default function InnovarInstitute() {
               Learning That Builds Capability
             </h2>
 
-            <div className="mx-auto mt-5 h-1 w-14 rounded-full bg-[#F5BE20]" />
+            <div className="mt-4 h-1 w-14 rounded-full bg-[#F5BE20]" />
           </div>
 
-          <div className="grid gap-7 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {benefits.map((benefit) => {
               const Icon = benefit.icon;
 
               return (
                 <article
                   key={benefit.title}
-                  className="rounded-2xl border border-slate-100 bg-white p-7 shadow-sm"
+                  className="rounded-2xl border border-slate-100 bg-white p-6"
                 >
-                  <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-xl bg-[#F1EBFA]">
-                    <Icon size={27} className="text-[#542080]" />
+                  <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-[#F1EBFA]">
+                    <Icon
+                      size={24}
+                      className="text-[#542080]"
+                    />
                   </div>
 
-                  <h3 className="mb-3 text-lg font-extrabold text-[#101A44]">
+                  <h3 className="text-base font-extrabold text-[#101A44]">
                     {benefit.title}
                   </h3>
 
-                  <p className="text-sm leading-7 text-slate-600">
+                  <p className="mt-3 text-sm leading-7 text-slate-600">
                     {benefit.description}
                   </p>
                 </article>
@@ -570,75 +938,115 @@ export default function InnovarInstitute() {
         </div>
       </section>
 
-      {/* ENQUIRY PROCESS */}
-      <section className="bg-white px-5 py-20 sm:px-8 lg:py-24">
+      {/* APPLICATION PROCESS */}
+
+      <section className="bg-white px-5 py-12 sm:px-8 lg:py-16">
         <div className="mx-auto max-w-7xl">
-          <div className="mb-14 text-center">
+          <div className="mb-10 text-center">
             <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[#542080]">
               Getting Started
             </p>
 
             <h2 className="text-3xl font-extrabold text-[#101A44] sm:text-4xl">
-              How to Get Started
+              Your Application Journey
             </h2>
 
-            <div className="mx-auto mt-5 h-1 w-14 rounded-full bg-[#F5BE20]" />
+            <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-slate-600">
+              Take the next step towards developing
+              your technical and professional skills.
+            </p>
           </div>
 
-          <div className="grid gap-7 md:grid-cols-3">
+          <div className="grid gap-5 md:grid-cols-3">
             {enquirySteps.map((step) => (
               <article
                 key={step.number}
-                className="rounded-2xl border border-slate-100 bg-[#F8F9FE] p-8"
+                className="flex h-full flex-col rounded-2xl border border-slate-100 bg-[#F8F9FE] p-7"
               >
-                <span className="mb-6 block text-4xl font-black text-[#542080]/25">
+                <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-[#542080] text-lg font-black text-white">
                   {step.number}
-                </span>
+                </div>
 
-                <h3 className="mb-3 text-xl font-extrabold text-[#101A44]">
+                <h3 className="text-lg font-extrabold text-[#101A44]">
                   {step.title}
                 </h3>
 
-                <p className="text-sm leading-7 text-slate-600">
+                <p className="mb-5 mt-3 text-sm leading-7 text-slate-600">
                   {step.description}
                 </p>
+
+                {step.number === "01" && (
+                  <button
+                    type="button"
+                    onClick={browseAll}
+                    className="mt-auto inline-flex items-center gap-2 text-left text-sm font-bold text-[#542080] hover:underline"
+                  >
+                    Explore Programmes
+                    <ArrowRight size={16} />
+                  </button>
+                )}
+
+                {step.number === "02" && (
+                  <Link
+                    to="/contact"
+                    className="mt-auto inline-flex items-center gap-2 text-sm font-bold text-[#542080] hover:underline"
+                  >
+                    Contact Us
+                    <ArrowRight size={16} />
+                  </Link>
+                )}
+
+                {step.number === "03" && (
+                  <Link
+                    to={instituteApplyUrl}
+                    className="mt-auto inline-flex items-center gap-2 text-sm font-bold text-[#542080] hover:underline"
+                  >
+                    Start Application
+                    <ArrowRight size={16} />
+                  </Link>
+                )}
               </article>
             ))}
           </div>
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="bg-[#542080] px-5 py-20 sm:px-8">
-        <div className="mx-auto max-w-4xl text-center">
-          <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[#F5BE20]">
-            Innovar Institute
-          </p>
+      {/* FINAL CALL TO ACTION */}
 
-          <h2 className="mb-6 text-3xl font-extrabold text-white sm:text-4xl">
-            Ready to Develop Your Skills?
-          </h2>
+      <section className="bg-[#101A44] px-5 py-12 sm:px-8 lg:py-16">
+        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
 
-          <p className="mx-auto mb-9 max-w-2xl text-sm leading-8 text-white/80 sm:text-base">
-            Contact Innovar Institute to learn more about available programmes,
-            entry requirements, training arrangements and admissions.
-          </p>
+          <div className="max-w-2xl">
+            <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[#F5BE20]">
+              Innovar Institute
+            </p>
 
-          <div className="flex flex-wrap justify-center gap-4">
+            <h2 className="text-3xl font-extrabold text-white sm:text-4xl">
+              Ready to Develop Your Skills?
+            </h2>
+
+            <p className="mt-4 text-sm leading-7 text-white/75">
+              Explore available training programmes
+              or submit your application to begin
+              your learning journey with Innovar Institute.
+            </p>
+          </div>
+
+          <div className="flex shrink-0 flex-wrap gap-3">
             <Link
-              to="/contact"
-              className="inline-flex items-center gap-2 rounded-lg bg-[#F5BE20] px-7 py-3.5 text-sm font-bold text-[#092C80] transition-colors hover:bg-[#FFD34D]"
+              to={instituteApplyUrl}
+              className="inline-flex items-center gap-2 rounded-xl bg-[#F5BE20] px-6 py-3.5 text-sm font-extrabold text-[#101A44] transition hover:bg-[#FFD34D]"
             >
-              Enquire Now
-              <ArrowRight size={17} />
+              <GraduationCap size={19} />
+              Apply Now
             </Link>
 
             <Link
-              to="/courses"
-              className="inline-flex items-center gap-2 rounded-lg border border-white/60 px-7 py-3.5 text-sm font-bold text-white transition-colors hover:bg-white hover:text-[#542080]"
+              to="/contact"
+              className="inline-flex items-center gap-2 rounded-xl border border-white/40 px-6 py-3.5 text-sm font-bold text-white transition hover:bg-white hover:text-[#101A44]"
             >
-              View Programmes
-              <ExternalLink size={16} />
+              Enquire Now
+              <ArrowRight size={17} />
             </Link>
           </div>
         </div>

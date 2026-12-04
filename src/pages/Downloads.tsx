@@ -43,7 +43,7 @@ export default function Downloads() {
     <>
       <PageHeader
         title="Downloads"
-        subtitle="Access important documents and resources from Kahawa Sukari Vocational & Training Institute."
+        subtitle="Access important documents and resources from Innovar School."
       />
 
       <section className="bg-[#f5f5f5] px-6 py-20 lg:px-16">

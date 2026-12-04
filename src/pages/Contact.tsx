@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { ChangeEvent, FormEvent } from "react";
+import type { ChangeEvent, FormEvent, ReactNode } from "react";
 import { Link } from "react-router-dom";
 
 import {
@@ -7,7 +7,7 @@ import {
   CheckCircle2,
   ExternalLink,
   GraduationCap,
-  Laptop,
+  FileDown,
   LoaderCircle,
   Mail,
   MapPin,
@@ -19,10 +19,10 @@ import {
 import PageHeader from "../components/common/PageHeader";
 import { supabase } from "../services/supabase";
 
-/*
- * Update these contact details when the institution
- * confirms its permanent contact information.
- */
+// ==================================================
+// CONTACT INFORMATION
+// ==================================================
+
 const CONTACT = {
   phones: [
     { label: "0720 658 818", value: "+254720658818" },
@@ -31,7 +31,8 @@ const CONTACT = {
   ],
   email: "info@innovarschool.com",
   whatsapp: "254720658818",
-  location: "Kisumu–Kakamega Highway, Kakamega, Kenya",
+  location:
+    "Amalemba Afya, approximately 100 metres off Kisumu–Kakamega Road, Kakamega, Kenya.",
 };
 
 const mapQuery = encodeURIComponent(
@@ -43,16 +44,17 @@ const mapEmbedUrl = `https://www.google.com/maps?q=${mapQuery}&output=embed`;
 const mapSearchUrl = `https://www.google.com/maps/search/?api=1&query=${mapQuery}`;
 
 const whatsappUrl = `https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent(
-  "Hello Innovar, I would like to enquire about your programmes and admissions.",
+  "Hello Innovar International School, I would like to enquire about your school and admissions.",
 )}`;
 
-type Institution = "" | "school" | "institute" | "general";
+// ==================================================
+// CONTACT FORM CONFIGURATION
+// ==================================================
 
 type ContactForm = {
   full_name: string;
   email: string;
   phone: string;
-  institution: Institution;
   inquiry_type: string;
   message: string;
 };
@@ -61,73 +63,51 @@ const initialForm: ContactForm = {
   full_name: "",
   email: "",
   phone: "",
-  institution: "",
   inquiry_type: "",
   message: "",
 };
 
-const inquiryOptions: Record<
-  Exclude<Institution, "">,
-  { value: string; label: string }[]
-> = {
-  school: [
-    {
-      value: "School Admissions",
-      label: "School Admissions",
-    },
-    {
-      value: "School Academics",
-      label: "Academic Programmes",
-    },
-    {
-      value: "School Day and Boarding",
-      label: "Day & Boarding",
-    },
-    {
-      value: "School Fees",
-      label: "School Fees",
-    },
-    {
-      value: "School General Enquiry",
-      label: "Other School Enquiry",
-    },
-  ],
-  institute: [
-    {
-      value: "Institute Admissions",
-      label: "Institute Admissions",
-    },
-    {
-      value: "Institute Courses",
-      label: "Training Programmes",
-    },
-    {
-      value: "Institute Fees",
-      label: "Institute Fees",
-    },
-    {
-      value: "Institute General Enquiry",
-      label: "Other Institute Enquiry",
-    },
-  ],
-  general: [
-    {
-      value: "General Inquiry",
-      label: "General Enquiry",
-    },
-    {
-      value: "Partnerships",
-      label: "Partnerships",
-    },
-    {
-      value: "Other Inquiry",
-      label: "Other Enquiry",
-    },
-  ],
-};
+const inquiryOptions = [
+  {
+    value: "School Admissions",
+    label: "School Admissions",
+  },
+  {
+    value: "School Academics",
+    label: "Academic Programmes",
+  },
+  {
+    value: "School Fees",
+    label: "School Fees",
+  },
+  {
+    value: "School Day and Boarding",
+    label: "Day & Boarding",
+  },
+  {
+    value: "School General Enquiry",
+    label: "School Visits & General Information",
+  },
+  {
+    value: "Partnerships",
+    label: "Partnerships",
+  },
+  {
+    value: "Institute Courses",
+    label: "Technical Training Programmes",
+  },
+  {
+    value: "Other Inquiry",
+    label: "Other Enquiries",
+  },
+];
 
 const inputClass =
   "w-full rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-sm text-[#101A44] outline-none transition-colors placeholder:text-slate-400 focus:border-[#542080] focus:ring-2 focus:ring-[#542080]/10";
+
+// ==================================================
+// CONTACT PAGE
+// ==================================================
 
 export default function Contact() {
   const [form, setForm] = useState<ContactForm>(initialForm);
@@ -145,6 +125,10 @@ export default function Contact() {
     };
   }, []);
 
+  // ==================================================
+  // FORM INPUT HANDLER
+  // ==================================================
+
   function handleChange(
     event: ChangeEvent<
       HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
@@ -155,12 +139,15 @@ export default function Contact() {
     setForm((previous) => ({
       ...previous,
       [name]: value,
-      ...(name === "institution" ? { inquiry_type: "" } : {}),
     }));
 
     setErrorMessage("");
     setSuccess(false);
   }
+
+  // ==================================================
+  // FORM SUBMISSION
+  // ==================================================
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -168,19 +155,19 @@ export default function Contact() {
     if (saving) return;
 
     if (!form.full_name.trim() || !form.message.trim()) {
-      setErrorMessage("Please complete the required fields.");
+      setErrorMessage("Please complete all the required fields.");
       return;
     }
 
     if (!form.email.trim() && !form.phone.trim()) {
       setErrorMessage(
-        "Please provide either an email address or phone number.",
+        "Please provide either an email address or a phone number.",
       );
       return;
     }
 
-    if (!form.institution || !form.inquiry_type) {
-      setErrorMessage("Please select an institution and enquiry type.");
+    if (!inquiryOptions.some((option) => option.value === form.inquiry_type)) {
+      setErrorMessage("Please select a valid enquiry type.");
       return;
     }
 
@@ -189,13 +176,8 @@ export default function Contact() {
     setErrorMessage("");
 
     try {
-      /*
-       * The institution selection is encoded into
-       * inquiry_type. No database migration is needed.
-       *
-       * Never insert the institution field unless
-       * contact_messages has that column.
-       */
+      // Preserve the existing Supabase database structure.
+
       const { error } = await supabase.from("contact_messages").insert({
         full_name: form.full_name.trim(),
         email: form.email.trim() || null,
@@ -219,24 +201,27 @@ export default function Contact() {
         "We couldn't submit your message right now. Please try again or contact us directly.",
       );
     } finally {
-      if (mounted.current) setSaving(false);
+      if (mounted.current) {
+        setSaving(false);
+      }
     }
   }
-
-  const availableInquiryOptions = form.institution
-    ? inquiryOptions[form.institution]
-    : [];
 
   return (
     <>
       <PageHeader
         title="Contact Us"
-        subtitle="Get in touch with Innovar International School and Innovar Institute for admissions, academic programmes and general enquiries."
+        subtitle="Connect with Innovar International School. We are here to help you with admissions, academic programmes and your child's educational journey."
       />
 
-      {/* Contact details */}
-      <section className="bg-white px-5 py-20 sm:px-8 lg:py-24">
+      {/* ==================================================
+          CONTACT INFORMATION
+      ================================================== */}
+
+      <section className="bg-white px-5 py-16 sm:px-8 lg:py-20">
         <div className="mx-auto max-w-7xl">
+          {/* Section Heading */}
+
           <div className="mx-auto mb-12 max-w-3xl text-center">
             <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[#542080]">
               Get in Touch
@@ -250,87 +235,102 @@ export default function Contact() {
             <div className="mx-auto my-5 h-1 w-14 rounded-full bg-[#F5BE20]" />
 
             <p className="text-sm leading-8 text-slate-600 sm:text-base">
-              Whether you are interested in school admissions, institute
-              training, or general information, our team is here to assist.
+              Whether you are exploring school admissions, planning a campus
+              visit or seeking more information about our academic programmes,
+              our team is here to assist you.
             </p>
           </div>
 
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-            {/* Phone */}
+          {/* Contact Cards */}
+
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {/* PHONE */}
+
             <ContactCard icon={<Phone size={27} />} title="Call Us">
-              <div className="space-y-2">
+              <div className="space-y-3">
                 {CONTACT.phones.map((phone) => (
                   <a
                     key={phone.value}
                     href={`tel:${phone.value}`}
-                    className="block text-sm font-semibold text-slate-600 hover:text-[#542080]"
+                    className="block text-sm font-semibold text-slate-600 transition-colors hover:text-[#542080]"
                   >
                     {phone.label}
                   </a>
                 ))}
               </div>
+
+              <p className="mt-4 text-xs leading-6 text-slate-500">
+                Admissions and general school enquiries.
+              </p>
             </ContactCard>
 
-            {/* Email */}
+            {/* EMAIL */}
+
             <ContactCard icon={<Mail size={27} />} title="Email Us">
               <a
                 href={`mailto:${CONTACT.email}`}
-                className="break-all text-sm font-semibold text-slate-600 hover:text-[#542080]"
+                className="break-all text-sm font-semibold text-slate-600 transition-colors hover:text-[#542080]"
               >
                 {CONTACT.email}
               </a>
 
               <p className="mt-4 text-xs leading-6 text-slate-500">
-                Send us your questions or programme enquiries.
+                Send us your questions and requests for additional school
+                information.
               </p>
             </ContactCard>
 
-            {/* WhatsApp */}
+            {/* WHATSAPP */}
+
             <ContactCard icon={<MessageCircle size={27} />} title="WhatsApp">
               <p className="mb-5 text-sm leading-7 text-slate-600">
-                Start a conversation with our team.
+                Have a question? Connect with our team directly through
+                WhatsApp.
               </p>
 
               <a
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 text-sm font-bold text-[#542080] hover:text-[#B8860B]"
+                className="inline-flex items-center gap-2 rounded-lg bg-emerald-50 px-4 py-2.5 text-xs font-bold text-emerald-700 transition-colors hover:bg-emerald-100"
               >
+                <MessageCircle size={16} />
                 Chat With Us
-                <ExternalLink size={15} />
+                <ExternalLink size={13} />
               </a>
             </ContactCard>
 
-            {/* Location */}
+            {/* SCHOOL LOCATION */}
 
-            {/* Location */}
-            <ContactCard icon={<MapPin size={27} />} title="Visit Us">
+            <ContactCard icon={<MapPin size={27} />} title="Visit Our School">
               <p className="text-sm leading-7 text-slate-600">
-                Amalemba Afya, Kakamega, Kenya.
-              </p>
-
-              <p className="mt-3 text-xs leading-6 text-slate-500">
-                Innovar International School and Innovar Institute are
-                neighbouring institutions operating from separate compounds.
+                {CONTACT.location}
               </p>
 
               <a
-                href="#our-locations"
-                className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-[#542080] hover:text-[#B8860B]"
+                href={mapSearchUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-[#542080] transition-colors hover:text-[#B8860B]"
               >
-                View Both Locations
-                <ArrowRight size={16} />
+                Get Directions
+                <ExternalLink size={15} />
               </a>
             </ContactCard>
           </div>
         </div>
       </section>
 
-      {/* Contact form and map */}
-      <section className="bg-[#F8F9FE] px-5 py-20 sm:px-8 lg:py-24">
-        <div className="mx-auto grid max-w-7xl gap-9 lg:grid-cols-2">
-          {/* Form */}
+      {/* ==================================================
+          CONTACT FORM AND SCHOOL LOCATION
+      ================================================== */}
+
+      <section className="bg-[#F8F9FE] px-5 py-16 sm:px-8 lg:py-20">
+        <div className="mx-auto grid max-w-7xl items-start gap-9 lg:grid-cols-[1.1fr_0.9fr]">
+          {/* ==========================================
+              CONTACT FORM
+          ========================================== */}
+
           <div className="rounded-2xl border border-slate-100 bg-white p-7 shadow-sm sm:p-10">
             <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[#542080]">
               Send Us a Message
@@ -343,8 +343,11 @@ export default function Contact() {
             <div className="mb-6 h-1 w-14 rounded-full bg-[#F5BE20]" />
 
             <p className="mb-8 text-sm leading-7 text-slate-600">
-              Complete the form below and our team will review your enquiry.
+              Complete the form below and our team will get back to you
+              regarding your enquiry.
             </p>
+
+            {/* Success Message */}
 
             {success && (
               <div
@@ -363,11 +366,13 @@ export default function Contact() {
 
                   <p className="mt-2 text-sm leading-6 text-emerald-700">
                     Thank you for contacting Innovar. Your enquiry has been
-                    received and is awaiting review.
+                    received and is awaiting review by our team.
                   </p>
                 </div>
               </div>
             )}
+
+            {/* Error Message */}
 
             {errorMessage && (
               <div
@@ -379,7 +384,8 @@ export default function Contact() {
             )}
 
             <form onSubmit={handleSubmit} className="space-y-5">
-              {/* Name */}
+              {/* Full Name */}
+
               <FormField label="Full Name" htmlFor="full_name" required>
                 <input
                   id="full_name"
@@ -391,11 +397,13 @@ export default function Contact() {
                   placeholder="Enter your full name"
                   autoComplete="name"
                   maxLength={150}
+                  disabled={saving}
                   required
                 />
               </FormField>
 
-              {/* Contact information */}
+              {/* Email and Phone */}
+
               <div className="grid gap-5 sm:grid-cols-2">
                 <FormField label="Email Address" htmlFor="email">
                   <input
@@ -405,9 +413,10 @@ export default function Contact() {
                     value={form.email}
                     onChange={handleChange}
                     className={inputClass}
-                    placeholder="Your email"
+                    placeholder="Your email address"
                     autoComplete="email"
                     maxLength={254}
+                    disabled={saving}
                   />
                 </FormField>
 
@@ -422,52 +431,35 @@ export default function Contact() {
                     placeholder="e.g. 07XXXXXXXX"
                     autoComplete="tel"
                     maxLength={30}
+                    disabled={saving}
                   />
                 </FormField>
               </div>
 
-              <p className="text-xs text-slate-500">
-                Provide at least one contact method: email or phone.
+              <p className="text-xs leading-6 text-slate-500">
+                Please provide at least one contact method: email or phone
+                number.
               </p>
 
-              {/* Institution */}
-              <FormField label="Enquiry For" htmlFor="institution" required>
-                <select
-                  id="institution"
-                  name="institution"
-                  value={form.institution}
-                  onChange={handleChange}
-                  className={inputClass}
-                  required
-                >
-                  <option value="">Select institution</option>
+              {/* Enquiry Type */}
 
-                  <option value="school">Innovar International School</option>
-
-                  <option value="institute">Innovar Institute</option>
-
-                  <option value="general">General Enquiry</option>
-                </select>
-              </FormField>
-
-              {/* Enquiry category */}
-              <FormField label="Enquiry Type" htmlFor="inquiry_type" required>
+              <FormField
+                label="How Can We Help You?"
+                htmlFor="inquiry_type"
+                required
+              >
                 <select
                   id="inquiry_type"
                   name="inquiry_type"
                   value={form.inquiry_type}
                   onChange={handleChange}
                   className={inputClass}
-                  disabled={!form.institution}
+                  disabled={saving}
                   required
                 >
-                  <option value="">
-                    {form.institution
-                      ? "Select enquiry type"
-                      : "Select institution first"}
-                  </option>
+                  <option value="">Select enquiry type</option>
 
-                  {availableInquiryOptions.map((option) => (
+                  {inquiryOptions.map((option) => (
                     <option key={option.value} value={option.value}>
                       {option.label}
                     </option>
@@ -476,6 +468,7 @@ export default function Contact() {
               </FormField>
 
               {/* Message */}
+
               <FormField label="Your Message" htmlFor="message" required>
                 <textarea
                   id="message"
@@ -484,13 +477,19 @@ export default function Contact() {
                   value={form.message}
                   onChange={handleChange}
                   className={`${inputClass} resize-y`}
-                  placeholder="Tell us how we can help..."
+                  placeholder="Tell us how we can assist you..."
                   maxLength={5000}
+                  disabled={saving}
                   required
                 />
+
+                <p className="mt-2 text-right text-xs text-slate-400">
+                  {form.message.length}/5000
+                </p>
               </FormField>
 
-              {/* Submit */}
+              {/* Submit Button */}
+
               <button
                 type="submit"
                 disabled={saving}
@@ -510,92 +509,142 @@ export default function Contact() {
               </button>
 
               <p className="text-center text-xs leading-6 text-slate-500">
-                Your details will be used to respond to your enquiry.
+                Your contact details will be used to respond to your enquiry.
               </p>
             </form>
           </div>
 
-          {/* Map and support */}
+          {/* ==========================================
+              MAP AND PARENT RESOURCES
+          ========================================== */}
+
           <div className="flex flex-col gap-7">
+            {/* SCHOOL MAP */}
+
             <div className="overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm">
               <iframe
-                title="Innovar International School Kakamega area map"
+                title="Innovar International School location in Kakamega"
                 src={mapEmbedUrl}
-                className="h-[380px] w-full border-0"
+                className="h-[350px] w-full border-0 sm:h-[380px]"
                 loading="lazy"
                 referrerPolicy="strict-origin-when-cross-origin"
                 allowFullScreen
               />
 
               <div className="p-7">
-                <div className="flex items-start gap-3">
-                  <MapPin size={22} className="mt-1 shrink-0 text-[#542080]" />
+                <div className="flex items-start gap-4">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#F1EBFA]">
+                    <MapPin size={22} className="text-[#542080]" />
+                  </div>
 
                   <div>
                     <h3 className="mb-2 text-lg font-extrabold text-[#101A44]">
-                      Visit Innovar
+                      Innovar International School
                     </h3>
 
                     <p className="mb-4 text-sm leading-7 text-slate-600">
                       {CONTACT.location}
                     </p>
 
+                    <p className="mb-5 text-sm leading-7 text-slate-600">
+                      Located near the Rubis roundabout, next to the Child
+                      Welfare Society of Kenya, Kakamega.
+                    </p>
+
                     <a
                       href={mapSearchUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 text-sm font-bold text-[#542080] hover:text-[#B8860B]"
+                      className="inline-flex items-center gap-2 text-sm font-bold text-[#542080] transition-colors hover:text-[#B8860B]"
                     >
-                      Search on Google Maps
+                      Open in Google Maps
                       <ExternalLink size={16} />
                     </a>
 
-                    <p className="mt-3 text-xs text-slate-500">
-                      Confirm the exact campus pin before travelling.
+                    <p className="mt-3 text-xs leading-6 text-slate-500">
+                      Contact our team if you need assistance finding the
+                      school.
                     </p>
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* Quick links */}
+            {/* PARENT RESOURCES */}
+
             <div className="rounded-2xl bg-[#101A44] p-8 text-white sm:p-10">
               <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[#F5BE20]">
-                Explore Innovar
+                Helpful Information
               </p>
 
-              <h3 className="mb-5 text-2xl font-extrabold">How Can We Help?</h3>
+              <h3 className="mb-4 text-2xl font-extrabold">
+                Information for Parents
+              </h3>
 
               <p className="mb-7 text-sm leading-8 text-white/75">
-                Explore our educational opportunities and admissions
-                information.
+                Find useful information about our curriculum, admissions process
+                and school resources.
               </p>
 
-              <div className="space-y-4">
-                <QuickLink
-                  to="/academics"
-                  icon={<GraduationCap size={23} />}
-                  label="International School"
-                />
-
-                <QuickLink
-                  to="/institute"
-                  icon={<Laptop size={23} />}
-                  label="Innovar Institute"
-                />
-
+              <div className="space-y-3">
                 <QuickLink
                   to="/admissions"
                   icon={<CheckCircle2 size={23} />}
                   label="Admissions Information"
+                  description="Learn about joining our school"
+                />
+
+                <QuickLink
+                  to="/academics"
+                  icon={<GraduationCap size={23} />}
+                  label="Academic Programmes"
+                  description="Explore our learning pathways"
+                />
+
+                <QuickLink
+                  to="/downloads"
+                  icon={<FileDown size={23} />}
+                  label="Downloads & Resources"
+                  description="Access useful school documents"
                 />
               </div>
+            </div>
+
+            {/* SCHOOL VISIT CARD */}
+
+            <div className="rounded-2xl border border-purple-100 bg-white p-7 shadow-sm sm:p-8">
+              <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-[#F1EBFA]">
+                <GraduationCap size={25} className="text-[#542080]" />
+              </div>
+
+              <h3 className="mb-3 text-xl font-extrabold text-[#101A44]">
+                Plan a School Visit
+              </h3>
+
+              <p className="mb-6 text-sm leading-7 text-slate-600">
+                We welcome prospective parents and families to visit our school,
+                meet our team and learn more about the Innovar learning
+                experience.
+              </p>
+
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-lg bg-[#542080] px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-[#3C1461]"
+              >
+                Arrange a Visit
+                <ArrowRight size={16} />
+              </a>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Final CTA */}
+      {/* ==================================================
+          ADMISSIONS CALL TO ACTION
+      ================================================== */}
+
       <section className="bg-[#542080] px-5 py-16 sm:px-8">
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-7 md:flex-row md:items-center">
           <div>
@@ -604,38 +653,53 @@ export default function Contact() {
             </p>
 
             <h2 className="text-2xl font-extrabold text-white sm:text-3xl">
-              Ready to Begin Your Innovar Journey?
+              Your Child's Future Starts Here
             </h2>
 
-            <p className="mt-3 text-sm leading-7 text-white/75">
-              Explore admissions and discover the next step in your education.
+            <p className="mt-3 max-w-2xl text-sm leading-7 text-white/80">
+              Take the next step towards an inspiring international education.
+              Discover how Innovar International School can support your child's
+              learning journey.
             </p>
           </div>
 
-          <Link
-            to="/admissions"
-            className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-[#F5BE20] px-7 py-4 text-sm font-bold text-[#092C80] transition-colors hover:bg-[#FFD34D]"
-          >
-            Explore Admissions
-            <ArrowRight size={18} />
-          </Link>
+          <div className="flex shrink-0 flex-wrap gap-3">
+            <Link
+              to="/admissions"
+              className="inline-flex items-center justify-center rounded-lg border border-white/50 px-6 py-3.5 text-sm font-bold text-white transition-colors hover:bg-white hover:text-[#542080]"
+            >
+              Learn More
+            </Link>
+
+            <Link
+              to="/apply"
+              className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#F5BE20] px-7 py-3.5 text-sm font-bold text-[#092C80] transition-colors hover:bg-[#FFD34D]"
+            >
+              Apply Now
+              <ArrowRight size={18} />
+            </Link>
+          </div>
         </div>
       </section>
     </>
   );
 }
 
+// ==================================================
+// REUSABLE CONTACT CARD
+// ==================================================
+
 function ContactCard({
   icon,
   title,
   children,
 }: {
-  icon: React.ReactNode;
+  icon: ReactNode;
   title: string;
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
   return (
-    <div className="rounded-2xl border border-slate-100 bg-[#F8F9FE] p-7 transition-shadow hover:shadow-lg">
+    <article className="rounded-2xl border border-slate-100 bg-[#F8F9FE] p-7 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg motion-reduce:transform-none">
       <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-xl bg-[#F1EBFA] text-[#542080]">
         {icon}
       </div>
@@ -643,9 +707,13 @@ function ContactCard({
       <h3 className="mb-4 text-lg font-extrabold text-[#101A44]">{title}</h3>
 
       {children}
-    </div>
+    </article>
   );
 }
+
+// ==================================================
+// REUSABLE FORM FIELD
+// ==================================================
 
 function FormField({
   label,
@@ -656,7 +724,7 @@ function FormField({
   label: string;
   htmlFor: string;
   required?: boolean;
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
   return (
     <div>
@@ -665,6 +733,7 @@ function FormField({
         className="mb-2 block text-sm font-semibold text-[#101A44]"
       >
         {label}
+
         {required && <span className="ml-1 text-red-500">*</span>}
       </label>
 
@@ -673,27 +742,46 @@ function FormField({
   );
 }
 
+// ==================================================
+// REUSABLE QUICK LINK
+// ==================================================
+
 function QuickLink({
   to,
   icon,
   label,
+  description,
 }: {
   to: string;
-  icon: React.ReactNode;
+  icon: ReactNode;
   label: string;
+  description?: string;
 }) {
   return (
     <Link
       to={to}
-      className="flex items-center justify-between gap-4 rounded-xl border border-white/10 bg-white/5 p-4 transition-colors hover:bg-white/10"
+      className="group flex items-center justify-between gap-4 rounded-xl border border-white/10 bg-white/5 p-4 transition-colors hover:border-white/20 hover:bg-white/10"
     >
-      <div className="flex items-center gap-3">
-        <span className="text-[#F5BE20]">{icon}</span>
+      <div className="flex min-w-0 items-center gap-4">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-white/10 text-[#F5BE20]">
+          {icon}
+        </div>
 
-        <span className="text-sm font-bold">{label}</span>
+        <div className="min-w-0">
+          <p className="text-sm font-bold">{label}</p>
+
+          {description && (
+            <p className="mt-1 text-xs leading-5 text-white/55">
+              {description}
+            </p>
+          )}
+        </div>
       </div>
 
-      <ArrowRight size={17} />
+      <ArrowRight
+        size={17}
+        className="shrink-0 text-white/60 transition-transform group-hover:translate-x-1 group-hover:text-[#F5BE20]"
+      />
     </Link>
   );
 }

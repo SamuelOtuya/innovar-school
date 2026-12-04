@@ -10,29 +10,32 @@ import {
 
 import logo from "../../assets/logo.jpeg";
 
+// ==================================================
+// FOOTER NAVIGATION
+// ==================================================
+
 const quickLinks = [
   { name: "Home", path: "/" },
   { name: "About Us", path: "/about" },
   { name: "Admissions", path: "/admissions" },
-  { name: "Campus Life", path: "/student-life" },
+  { name: "School Life", path: "/student-life" },
   { name: "News & Events", path: "/news" },
   { name: "Contact Us", path: "/contact" },
 ];
 
 const academicLinks = [
-  { name: "Academics", path: "/academics" },
-  { name: "Kindergarten", path: "/academics" },
-  { name: "Primary Education", path: "/academics" },
-  { name: "Secondary & IGCSE", path: "/academics" },
-  { name: "Innovar Institute", path: "/courses" },
-  { name: "Gallery", path: "/gallery" },
+  { name: "Academic Programmes", path: "/academics" },
+  { name: "Cambridge Early Years", path: "/academics" },
+  { name: "Cambridge Primary", path: "/academics" },
+  { name: "Lower Secondary", path: "/academics" },
+  { name: "Upper Secondary & IGCSE", path: "/academics" },
 ];
 
 const resourceLinks = [
-  { name: "Admissions", path: "/admissions" },
-  { name: "Programmes", path: "/courses" },
-  { name: "Downloads", path: "/downloads" },
-  { name: "News & Events", path: "/news" },
+  { name: "Downloads & Resources", path: "/downloads" },
+  { name: "Admissions Information", path: "/admissions" },
+  { name: "School Gallery", path: "/gallery" },
+  { name: "Contact & Enquiries", path: "/contact" },
 ];
 
 const phoneNumbers = [
@@ -42,7 +45,11 @@ const phoneNumbers = [
 ];
 
 const footerLinkStyle =
-  "text-sm text-white/65 transition-colors hover:text-[#F5BE20]";
+  "text-sm text-white/65 transition-colors duration-200 hover:text-[#F5BE20]";
+
+// ==================================================
+// FOOTER COMPONENT
+// ==================================================
 
 export default function Footer() {
   const year = new Date().getFullYear();
@@ -50,18 +57,27 @@ export default function Footer() {
   return (
     <footer className="bg-[#101A44] text-white">
       {/* TOP ACCENT */}
+
       <div className="h-1 w-full bg-gradient-to-r from-[#092C80] via-[#542080] to-[#F5BE20]" />
 
       <div className="mx-auto max-w-7xl px-5 pb-10 pt-14 sm:px-8 lg:pt-16">
-        {/* MAIN FOOTER NAVIGATION */}
+        {/* ==========================================
+            MAIN FOOTER NAVIGATION
+        ========================================== */}
+
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr] lg:gap-8">
-          {/* BRAND */}
+          {/* SCHOOL BRAND */}
+
           <div>
-            <Link to="/" className="mb-5 inline-flex items-center gap-3">
+            <Link
+              to="/"
+              className="mb-5 inline-flex items-center gap-3"
+              aria-label="Innovar International School home"
+            >
               <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-white p-2">
                 <img
                   src={logo}
-                  alt="Innovar logo"
+                  alt="Innovar International School logo"
                   className="h-full w-full object-contain"
                 />
               </div>
@@ -69,16 +85,17 @@ export default function Footer() {
               <div>
                 <h3 className="text-xl font-black tracking-wide">INNOVAR</h3>
 
-                <p className="max-w-[180px] text-[10px] font-semibold uppercase leading-4 tracking-wide text-white/65">
-                  International School & Institute
+                <p className="text-[10px] font-semibold uppercase leading-4 tracking-wide text-white/75">
+                  International School
                 </p>
               </div>
             </Link>
 
             <p className="max-w-sm text-sm leading-7 text-white/65">
-              Discover international academic pathways, practical technical
-              education and opportunities for personal development in Kakamega,
-              Kenya.
+              Providing quality international education in a nurturing and
+              inspiring learning environment. We empower learners to discover
+              their potential, develop confidence and prepare for a brighter
+              future.
             </p>
 
             <div className="mt-5 flex items-center gap-2 text-sm font-bold italic text-[#F5BE20]">
@@ -88,6 +105,7 @@ export default function Footer() {
           </div>
 
           {/* QUICK LINKS */}
+
           <div>
             <h4 className="text-sm font-extrabold">Quick Links</h4>
 
@@ -104,7 +122,8 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* OUR EDUCATION */}
+          {/* ACADEMIC PROGRAMMES */}
+
           <div>
             <h4 className="text-sm font-extrabold">Our Education</h4>
 
@@ -121,7 +140,8 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* RESOURCES */}
+          {/* PARENT RESOURCES */}
+
           <div>
             <h4 className="text-sm font-extrabold">Resources</h4>
 
@@ -136,38 +156,43 @@ export default function Footer() {
                 </li>
               ))}
             </ul>
+
+            {/* DISCREET INSTITUTE LINK */}
+
+            <div className="mt-6 border-t border-white/10 pt-4">
+              <Link
+                to="/innovar-institute"
+                className="inline-flex items-center gap-1.5 text-xs text-white/50 transition-colors hover:text-[#F5BE20]"
+              >
+                Innovar Institute
+                <ArrowRight size={12} />
+              </Link>
+            </div>
           </div>
         </div>
 
-        {/* CONTACT INFORMATION STRIP */}
-        <div className="mt-12 grid gap-8 rounded-2xl border border-white/10 bg-white/[0.04] p-6 sm:p-8 lg:grid-cols-3 lg:gap-6">
+        {/* ==========================================
+            CONTACT INFORMATION
+        ========================================== */}
 
-          {/* LOCATION */}
+        <div className="mt-12 grid gap-8 rounded-2xl border border-white/10 bg-white/[0.04] p-6 sm:p-8 lg:grid-cols-3 lg:gap-6">
+          {/* SCHOOL LOCATION */}
+
           <div className="flex items-start gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#F5BE20]/10">
               <MapPin size={19} className="text-[#F5BE20]" />
             </div>
 
             <div className="min-w-0">
-              <h4 className="mb-2 text-sm font-bold">Visit Us</h4>
+              <h4 className="mb-2 text-sm font-bold">Visit Our School</h4>
 
               <p className="text-xs leading-6 text-white/65">
-                Amalemba Afya, 100m off Kisumu–Kakamega Road, Kakamega, Kenya
+                Amalemba Afya, approximately 100 metres off Kisumu–Kakamega
+                Road, Kakamega, Kenya.
               </p>
 
-              <div className="mt-3 border-l-2 border-[#F5BE20]/70 pl-3">
-                <p className="text-xs font-semibold text-white/85">
-                  Two Neighbouring Institutions
-                </p>
-
-                <p className="mt-1 text-xs leading-5 text-white/55">
-                  Innovar International School and Innovar Institute are located
-                  next to each other in separate compounds.
-                </p>
-              </div>
-
               <a
-                href="https://www.google.com/maps/search/?api=1&query=Amalemba%20Afya%20Kakamega%20Kenya"
+                href="https://www.google.com/maps/search/?api=1&query=Innovar%20International%20School%20Kakamega%20Kenya"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[#F5BE20] transition-colors hover:text-white"
@@ -179,6 +204,7 @@ export default function Footer() {
           </div>
 
           {/* PHONE */}
+
           <div className="flex items-start gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#F5BE20]/10">
               <Phone size={19} className="text-[#F5BE20]" />
@@ -202,6 +228,7 @@ export default function Footer() {
           </div>
 
           {/* EMAIL */}
+
           <div className="flex items-start gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#F5BE20]/10">
               <Mail size={19} className="text-[#F5BE20]" />
@@ -217,45 +244,63 @@ export default function Footer() {
                 info@innovarschool.com
               </a>
 
-              <p className="mt-2 text-xs leading-6 text-white/45">
-                For admissions and general enquiries
+              <p className="mt-2 text-xs leading-6 text-white/50">
+                For admissions, school visits and general enquiries.
               </p>
             </div>
           </div>
         </div>
 
-        {/* ADMISSIONS BANNER */}
+        {/* ==========================================
+            ADMISSIONS CALL TO ACTION
+        ========================================== */}
+
         <div className="mt-8 flex flex-col items-start justify-between gap-6 rounded-2xl border border-white/10 bg-white/5 p-7 sm:flex-row sm:items-center sm:p-8">
           <div>
-            <h4 className="mb-2 text-xl font-extrabold">
+            <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-[#F5BE20]">
+              Your Child's Future Starts Here
+            </p>
+
+            <h4 className="mb-2 text-xl font-extrabold sm:text-2xl">
               Begin Your Innovar Journey
             </h4>
 
-            <p className="text-sm leading-7 text-white/65">
-              Explore international education and practical training
-              opportunities at Innovar.
+            <p className="max-w-xl text-sm leading-7 text-white/65">
+              Discover an inspiring international learning environment where
+              your child can grow, achieve and thrive.
             </p>
           </div>
 
-          <Link
-            to="/apply"
-            className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-[#F5BE20] px-6 py-3.5 text-sm font-extrabold text-[#092C80] transition-colors hover:bg-[#FFD34D]"
-          >
-            Apply Now
-            <ArrowRight size={17} />
-          </Link>
+          <div className="flex shrink-0 flex-wrap items-center gap-3">
+            <Link
+              to="/admissions"
+              className="inline-flex items-center justify-center rounded-lg border border-white/25 px-5 py-3.5 text-sm font-bold text-white transition-colors hover:border-[#F5BE20] hover:text-[#F5BE20]"
+            >
+              Learn More
+            </Link>
+
+            <Link
+              to="/apply"
+              className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#F5BE20] px-6 py-3.5 text-sm font-extrabold text-[#092C80] transition-colors hover:bg-[#FFD34D]"
+            >
+              Apply Now
+              <ArrowRight size={17} />
+            </Link>
+          </div>
         </div>
       </div>
 
-      {/* BOTTOM COPYRIGHT & DEVELOPER CREDIT */}
+      {/* ==========================================
+          COPYRIGHT AND DEVELOPER CREDIT
+      ========================================== */}
+
       <div className="border-t border-white/10">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-5 py-5 text-center sm:px-8 md:flex-row md:text-left">
-          <p className="text-xs text-white/45">
-            © {year} Innovar International School & Institute. All rights
-            reserved.
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-5 py-5 text-center sm:px-8 md:flex-row md:text-left">
+          <p className="text-xs text-white/50">
+            © {year} Innovar International School. All rights reserved.
           </p>
 
-          <p className="text-xs text-white/45">
+          <p className="text-xs text-white/50">
             Designed & Developed by{" "}
             <a
               href="https://wa.me/25496577415"

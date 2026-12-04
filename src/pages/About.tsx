@@ -12,16 +12,17 @@ import {
   Eye,
   GraduationCap,
   HeartHandshake,
-  Laptop,
   Mail,
+  MapPin,
   Sparkles,
   Target,
-  UserRound,
   Users,
 } from "lucide-react";
 
 import PageHeader from "../components/common/PageHeader";
+
 import schoolImage from "../assets/images/about.webp";
+import headOfSchoolImage from "../assets/mathews-swaka.jpeg";
 
 // ==================================================
 // CORE VALUES
@@ -50,20 +51,49 @@ const values = [
   },
 ];
 
+// ==================================================
+// ACADEMIC PATHWAYS
+// ==================================================
+
+const academicPathways = [
+  {
+    title: "Early Years",
+    description:
+      "Building a strong foundation through play, exploration, creativity and discovery.",
+    label: "Foundation Stage",
+  },
+  {
+    title: "Primary Education",
+    description:
+      "Developing essential academic skills, curiosity, confidence and independent thinking.",
+    label: "Years 1–6",
+  },
+  {
+    title: "Lower Secondary",
+    description:
+      "Strengthening subject knowledge, critical thinking and preparation for further education.",
+    label: "Years 7–9",
+  },
+  {
+    title: "Upper Secondary",
+    description:
+      "Preparing learners for international qualifications and future academic opportunities.",
+    label: "Years 10–11 · IGCSE",
+  },
+  {
+    title: "Advanced Level",
+    description:
+      "Supporting advanced subject specialisation, independent learning and preparation for higher education.",
+    label: "AS & A Level",
+  },
+];
+
 const schoolHighlights = [
   "Cambridge International Education",
   "Pearson Edexcel pathways",
-  "Kindergarten and Primary Education",
-  "Secondary Education and IGCSE",
-  "Day and Boarding Options",
-];
-
-const instituteHighlights = [
-  "Information Technology",
-  "Computer Programming",
-  "Web Development",
-  "Networking",
-  "Cybersecurity",
+  "Day and boarding options",
+  "Student-centred learning",
+  "Holistic student development",
 ];
 
 // ==================================================
@@ -71,29 +101,31 @@ const instituteHighlights = [
 // ==================================================
 
 export default function About() {
-  const [showFullProfile, setShowFullProfile] = useState(false);
+  const [showFullMessage, setShowFullMessage] = useState(false);
 
   return (
     <>
       <PageHeader
-        title="About Innovar"
-        subtitle="Aspire. Actualize. Inspire. — Discover our approach to international education and practical skills development."
+        title="About Innovar International School"
+        subtitle="Aspire. Actualize. Inspire. — Nurturing confident learners through meaningful international education."
       />
 
       {/* ==================================================
           WHO WE ARE
       ================================================== */}
 
-      <section className="bg-white px-5 py-20 sm:px-8 lg:py-24">
-        <div className="mx-auto grid max-w-7xl items-center gap-14 lg:grid-cols-2">
+      <section className="bg-white px-5 py-14 sm:px-8 lg:py-20">
+        <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-2">
           {/* School Image */}
+
           <div className="relative">
             <div className="overflow-hidden rounded-3xl shadow-[0_20px_60px_rgba(16,26,68,0.12)]">
               <img
                 src={schoolImage}
                 alt="Innovar International School learning environment"
-                className="h-[350px] w-full object-cover sm:h-[460px]"
+                className="h-[320px] w-full object-cover sm:h-[440px]"
                 loading="lazy"
+                decoding="async"
               />
             </div>
 
@@ -106,7 +138,8 @@ export default function About() {
             </div>
           </div>
 
-          {/* Introduction */}
+          {/* School Introduction */}
+
           <div className="pt-6 lg:pt-0">
             <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[#542080]">
               Who We Are
@@ -121,9 +154,9 @@ export default function About() {
 
             <p className="mb-5 text-sm leading-8 text-slate-600 sm:text-base">
               Innovar International School is a day and boarding institution
-              based in Kakamega, Kenya, providing international education for
-              learners aged 3 to 19. Its academic pathways include Cambridge
-              International Education and Pearson Edexcel.
+              based in Kakamega, Kenya, providing international education. Its
+              academic pathways include Cambridge International Education and
+              Pearson Edexcel.
             </p>
 
             <p className="mb-5 text-sm leading-8 text-slate-600 sm:text-base">
@@ -133,30 +166,40 @@ export default function About() {
             </p>
 
             <p className="mb-8 text-sm leading-8 text-slate-600 sm:text-base">
-              Alongside Innovar International School, Innovar Institute provides
-              practical technical and digital skills training for learners
-              interested in technology and career-focused education.
+              Our approach to education encourages learners to think
+              independently, explore their interests and develop the knowledge,
+              confidence and character needed to succeed in an evolving world.
             </p>
 
-            <Link
-              to="/contact"
-              className="inline-flex items-center gap-3 rounded-lg bg-[#542080] px-7 py-3.5 text-sm font-bold text-white transition-colors hover:bg-[#3C1461]"
-            >
-              Get in Touch
-              <ArrowRight size={17} />
-            </Link>
+            <div className="flex flex-wrap gap-3">
+              <Link
+                to="/academics"
+                className="inline-flex items-center gap-3 rounded-lg bg-[#542080] px-7 py-3.5 text-sm font-bold text-white transition-colors hover:bg-[#3C1461]"
+              >
+                Explore Academics
+                <ArrowRight size={17} />
+              </Link>
+
+              <Link
+                to="/contact"
+                className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-6 py-3.5 text-sm font-bold text-[#542080] transition-colors hover:border-[#542080] hover:bg-[#F8F5FC]"
+              >
+                Get in Touch
+              </Link>
+            </div>
           </div>
         </div>
       </section>
 
       {/* ==================================================
-          MESSAGE FROM HEAD OF SCHOOL
+          MESSAGE FROM THE HEAD OF SCHOOL
       ================================================== */}
 
-      <section className="bg-[#F8F9FE] px-5 py-20 sm:px-8 lg:py-24">
+      <section className="bg-[#F8F9FE] px-5 py-14 sm:px-8 lg:py-20">
         <div className="mx-auto max-w-7xl">
           {/* Section Heading */}
-          <div className="mb-12 text-center">
+
+          <div className="mb-10 text-center">
             <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[#542080]">
               School Leadership
             </p>
@@ -169,62 +212,96 @@ export default function About() {
             <div className="mx-auto mt-5 h-1 w-16 rounded-full bg-[#F5BE20]" />
 
             <p className="mx-auto mt-5 max-w-2xl text-sm leading-7 text-slate-600">
-              A warm welcome to Innovar International School from our Head of
-              School.
+              A warm welcome to Innovar International School.
             </p>
           </div>
 
           {/* Leadership Card */}
-          <div className="overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-[0_20px_60px_rgba(16,26,68,0.08)]">
-            <div className="grid lg:grid-cols-[360px_1fr]">
-              {/* Left - Photograph and Contact */}
-              <div className="bg-[#101A44] p-7 text-center sm:p-9">
-                {/* Photo Placeholder */}
-                {/* Replace this with an img when the photo is ready */}
-                <div className="mx-auto mb-7 flex aspect-[4/5] w-full max-w-[290px] flex-col items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-white/30 bg-white/10">
-                  <UserRound
-                    size={75}
-                    strokeWidth={1.2}
-                    className="mb-4 text-white/50"
-                  />
 
-                  <p className="text-sm font-semibold text-white/80">
+          <div className="overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-[0_20px_60px_rgba(16,26,68,0.08)]">
+            <div className="grid lg:grid-cols-[350px_1fr]">
+              {/* ======================================
+                  HEAD OF SCHOOL PROFILE
+              ====================================== */}
+
+              <div className="relative flex flex-col items-center justify-center overflow-hidden bg-[#101A44] px-6 py-10 text-center sm:px-8">
+                {/* Decorative Background */}
+
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-[#542080]/30"
+                />
+
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -bottom-24 -left-24 h-64 w-64 rounded-full bg-white/5"
+                />
+
+                <div className="relative z-10 flex w-full flex-col items-center">
+                  {/* Head of School Photograph */}
+
+                  <div className="mb-7 w-full max-w-[230px]">
+                    <div className="relative rounded-2xl border border-[#F5BE20]/50 bg-white/5 p-1.5 shadow-xl">
+                      <img
+                        src={headOfSchoolImage}
+                        alt="Mr. Mathews Swaka, Head of Innovar International School"
+                        className="aspect-[3/4] w-full rounded-xl object-cover object-top"
+                        width={600}
+                        height={800}
+                        loading="lazy"
+                        decoding="async"
+                      />
+
+                      <div
+                        aria-hidden="true"
+                        className="absolute -bottom-1 left-1/2 h-1.5 w-16 -translate-x-1/2 rounded-full bg-[#F5BE20]"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Leadership Details */}
+
+                  <h3 className="text-2xl font-extrabold text-white">
+                    Mr. Mathews Swaka
+                  </h3>
+
+                  <p className="mt-2 text-sm font-semibold text-[#F5BE20]">
                     Head of School
                   </p>
 
-                  <p className="mt-2 text-xs text-white/50">
-                    Official photograph coming soon
+                  <p className="mt-2 text-xs leading-6 text-white/70">
+                    Innovar International School
+                  </p>
+
+                  <div className="mx-auto my-6 h-px w-16 bg-white/20" />
+
+                  {/* Official Email */}
+
+                  <a
+                    href="mailto:hos@innovarschool.com"
+                    className="inline-flex max-w-full items-center justify-center gap-2 text-xs font-medium text-white/85 transition-colors hover:text-[#F5BE20]"
+                  >
+                    <Mail size={16} className="shrink-0 text-[#F5BE20]" />
+
+                    <span className="break-all">hos@innovarschool.com</span>
+                  </a>
+
+                  {/* School Motto */}
+
+                  <p className="mt-8 text-xs font-semibold italic tracking-wide text-[#F5BE20]">
+                    Aspire. Actualize. Inspire.
                   </p>
                 </div>
-
-                <h3 className="text-2xl font-extrabold text-white">
-                  Mr. Mathews Swaka
-                </h3>
-
-                <p className="mt-2 text-sm font-semibold text-[#F5BE20]">
-                  Head of School
-                </p>
-
-                <p className="mt-1 text-xs text-white/60">
-                  Innovar International School
-                </p>
-
-                <div className="mx-auto my-6 h-px w-20 bg-white/20" />
-
-                <a
-                  href="mailto:headofschool@innovarschool.com"
-                  className="inline-flex max-w-full items-center justify-center gap-2 break-all text-xs font-medium text-white/85 transition hover:text-[#F5BE20] sm:text-sm"
-                >
-                  <Mail size={17} className="shrink-0 text-[#F5BE20]" />
-                  headofschool@innovarschool.com
-                </a>
               </div>
 
-              {/* Right - Welcome Message */}
+              {/* ======================================
+                  WELCOME MESSAGE
+              ====================================== */}
+
               <div className="p-7 sm:p-10 lg:p-12">
                 <div
                   aria-hidden="true"
-                  className="mb-4 font-serif text-7xl leading-none text-[#F5BE20]"
+                  className="mb-2 font-serif text-7xl leading-none text-[#F5BE20]"
                 >
                   “
                 </div>
@@ -253,11 +330,12 @@ export default function About() {
                   </p>
                 </div>
 
-                {/* Expandable Profile */}
+                {/* Additional Welcome Message */}
+
                 <div
-                  id="head-of-school-profile"
-                  hidden={!showFullProfile}
-                  className="mt-6"
+                  id="head-of-school-message"
+                  hidden={!showFullMessage}
+                  className="mt-5"
                 >
                   <div className="space-y-5 text-sm leading-8 text-slate-600 sm:text-base">
                     <p>
@@ -280,90 +358,39 @@ export default function About() {
                       We aspire to actualise and inspire.
                     </p>
                   </div>
-
-                  {/* Qualifications */}
-                  <div className="mt-8 rounded-2xl border border-purple-100 bg-[#F8F5FC] p-6">
-                    <h4 className="mb-5 text-lg font-extrabold text-[#101A44]">
-                      Academic & Professional Profile
-                    </h4>
-
-                    <ul className="space-y-3 text-sm leading-7 text-slate-700">
-                      {[
-                        {
-                          title: "BSc. Information Technology",
-                          detail:
-                            "Jomo Kenyatta University of Agriculture and Technology (JKUAT)",
-                        },
-                        {
-                          title: "PGED",
-                          detail: "KSTVET",
-                        },
-                        {
-                          title: "DELF / DALF",
-                          detail: "French Language Qualifications",
-                        },
-                        {
-                          title: "Instituto Cervantes",
-                          detail: "",
-                        },
-                        {
-                          title: "Diploma in Theology",
-                          detail: "TWBS, USA",
-                        },
-                      ].map((qualification) => (
-                        <li
-                          key={qualification.title}
-                          className="flex items-start gap-3"
-                        >
-                          <span className="mt-2.5 h-2 w-2 shrink-0 rounded-full bg-[#F5BE20]" />
-
-                          <span>
-                            <strong>{qualification.title}</strong>
-
-                            {qualification.detail && (
-                              <>
-                                {" — "}
-                                {qualification.detail}
-                              </>
-                            )}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
                 </div>
 
-                {/* Expand / Collapse */}
+                {/* Read More Button */}
+
                 <button
                   type="button"
-                  onClick={() => setShowFullProfile((previous) => !previous)}
-                  aria-expanded={showFullProfile}
-                  aria-controls="head-of-school-profile"
-                  className="mt-8 inline-flex items-center gap-3 rounded-xl bg-[#542080] px-7 py-3.5 text-sm font-bold text-white transition hover:bg-[#401663] focus:outline-none focus:ring-4 focus:ring-purple-200"
+                  onClick={() => setShowFullMessage((previous) => !previous)}
+                  aria-expanded={showFullMessage}
+                  aria-controls="head-of-school-message"
+                  className="mt-7 inline-flex items-center gap-2 rounded-lg border border-[#542080]/20 bg-[#F8F5FC] px-5 py-3 text-sm font-bold text-[#542080] transition-colors hover:bg-[#F1EBFA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#542080]"
                 >
-                  {showFullProfile ? (
+                  {showFullMessage ? (
                     <>
-                      Show Less
-                      <ChevronUp size={18} />
+                      Read Less
+                      <ChevronUp size={17} />
                     </>
                   ) : (
                     <>
-                      Read Full Message & Profile
-                      <ChevronDown size={18} />
+                      Read Full Message
+                      <ChevronDown size={17} />
                     </>
                   )}
                 </button>
 
                 {/* Signature */}
-                <div className="mt-9 border-t border-slate-100 pt-6">
-                  <p className="font-semibold text-[#101A44]">
+
+                <div className="mt-8 border-t border-slate-100 pt-6">
+                  <p className="text-lg font-bold text-[#101A44]">
                     Mr. Mathews Swaka
                   </p>
 
-                  <p className="mt-1 text-sm text-slate-500">Head of School</p>
-
-                  <p className="text-sm text-[#542080]">
-                    Innovar International School
+                  <p className="mt-1 text-sm font-medium text-slate-500">
+                    Head of School
                   </p>
                 </div>
               </div>
@@ -376,15 +403,15 @@ export default function About() {
           MISSION AND VISION
       ================================================== */}
 
-      <section className="bg-white px-5 py-20 sm:px-8 lg:py-24">
+      <section className="bg-white px-5 py-14 sm:px-8 lg:py-20">
         <div className="mx-auto max-w-7xl">
-          <div className="mb-12 text-center">
+          <div className="mb-10 text-center">
             <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[#542080]">
               Our Purpose
             </p>
 
             <h2 className="text-3xl font-extrabold text-[#101A44] sm:text-4xl">
-              Our Mission & Vision
+              Our Mission &amp; Vision
             </h2>
 
             <div className="mx-auto mt-5 h-1 w-14 rounded-full bg-[#F5BE20]" />
@@ -392,6 +419,7 @@ export default function About() {
 
           <div className="grid gap-7 md:grid-cols-2">
             {/* Mission */}
+
             <article className="rounded-2xl border border-slate-100 bg-white p-8 shadow-sm sm:p-10">
               <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-xl bg-[#F1EBFA]">
                 <Target size={28} className="text-[#542080]" />
@@ -410,6 +438,7 @@ export default function About() {
             </article>
 
             {/* Vision */}
+
             <article className="rounded-2xl border border-slate-100 bg-white p-8 shadow-sm sm:p-10">
               <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-xl bg-[#FFF6DA]">
                 <Eye size={28} className="text-[#B8860B]" />
@@ -430,114 +459,106 @@ export default function About() {
       </section>
 
       {/* ==================================================
-          EDUCATIONAL PATHWAYS
+          SCHOOL ACADEMIC PATHWAYS
       ================================================== */}
 
-      <section className="bg-white px-5 py-20 sm:px-8 lg:py-24">
+      <section className="bg-[#F8F9FE] px-5 py-14 sm:px-8 lg:py-20">
         <div className="mx-auto max-w-7xl">
-          <div className="mx-auto mb-14 max-w-3xl text-center">
+          <div className="mx-auto mb-10 max-w-3xl text-center">
             <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[#542080]">
               Our Educational Approach
             </p>
 
             <h2 className="text-3xl font-extrabold text-[#101A44] sm:text-4xl lg:text-5xl">
-              Discover Our
-              <span className="text-[#542080]"> Learning Pathways</span>
+              Learning at
+              <span className="text-[#542080]"> Every Stage</span>
             </h2>
 
             <div className="mx-auto my-5 h-1 w-14 rounded-full bg-[#F5BE20]" />
 
             <p className="text-sm leading-8 text-slate-600 sm:text-base">
-              Innovar brings together international academic education and
-              practical skills training through two neighbouring institutions.
-              Innovar International School and Innovar Institute operate from
-              separate compounds, each providing a learning environment suited
-              to its educational programmes.
+              Our academic pathways support learners throughout their
+              educational journey, from their earliest learning experiences to
+              internationally recognised secondary and advanced level
+              qualifications.
             </p>
           </div>
 
-          <div className="grid gap-8 lg:grid-cols-2">
-            {/* International School */}
-            <article className="overflow-hidden rounded-2xl border border-slate-100 bg-[#F8F9FE]">
-              <div className="bg-[#092C80] p-8 text-white">
-                <GraduationCap size={36} className="mb-5 text-[#F5BE20]" />
+          {/* Academic Stages */}
 
-                <h3 className="mb-3 text-2xl font-extrabold">
-                  Innovar International School
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+            {academicPathways.map((pathway, index) => (
+              <article
+                key={pathway.title}
+                className="flex flex-col rounded-2xl border border-slate-100 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg motion-reduce:transform-none"
+              >
+                <div className="mb-5 flex items-center justify-between">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#F1EBFA]">
+                    <GraduationCap size={25} className="text-[#542080]" />
+                  </div>
+
+                  <span className="text-3xl font-black text-slate-200">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                </div>
+
+                <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-[#B8860B]">
+                  {pathway.label}
+                </p>
+
+                <h3 className="mb-3 text-lg font-extrabold text-[#101A44]">
+                  {pathway.title}
                 </h3>
 
-                <p className="text-sm leading-7 text-white/75">
-                  International academic pathways designed to support learning
-                  from the early years through secondary education.
+                <p className="text-sm leading-7 text-slate-600">
+                  {pathway.description}
+                </p>
+              </article>
+            ))}
+          </div>
+
+          {/* Academic Highlights */}
+
+          <div className="mt-8 rounded-2xl border border-slate-100 bg-white p-7 sm:p-9">
+            <div className="grid items-center gap-8 lg:grid-cols-[1fr_1.5fr]">
+              <div>
+                <h3 className="mb-3 text-xl font-extrabold text-[#101A44]">
+                  An International Learning Experience
+                </h3>
+
+                <p className="text-sm leading-7 text-slate-600">
+                  Discover educational opportunities designed to support
+                  academic achievement, personal development and lifelong
+                  learning.
                 </p>
               </div>
 
-              <div className="p-8">
-                <ul className="mb-8 space-y-4">
-                  {schoolHighlights.map((item) => (
-                    <li
-                      key={item}
-                      className="flex items-start gap-3 text-sm text-slate-700"
-                    >
-                      <CheckCircle2
-                        size={19}
-                        className="mt-0.5 shrink-0 text-[#542080]"
-                      />
-                      {item}
-                    </li>
-                  ))}
-                </ul>
+              <ul className="grid gap-4 sm:grid-cols-2">
+                {schoolHighlights.map((item) => (
+                  <li
+                    key={item}
+                    className="flex items-start gap-3 text-sm text-slate-700"
+                  >
+                    <CheckCircle2
+                      size={19}
+                      className="mt-0.5 shrink-0 text-[#542080]"
+                    />
 
-                <Link
-                  to="/academics"
-                  className="inline-flex items-center gap-2 text-sm font-bold text-[#542080] hover:text-[#B8860B]"
-                >
-                  Explore Academics
-                  <ArrowRight size={17} />
-                </Link>
-              </div>
-            </article>
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
 
-            {/* Institute */}
-            <article className="overflow-hidden rounded-2xl border border-slate-100 bg-[#F8F9FE]">
-              <div className="bg-[#542080] p-8 text-white">
-                <Laptop size={36} className="mb-5 text-[#F5BE20]" />
-
-                <h3 className="mb-3 text-2xl font-extrabold">
-                  Innovar Institute
-                </h3>
-
-                <p className="text-sm leading-7 text-white/75">
-                  Practical technical and digital skills training for learners
-                  seeking to build knowledge and career-focused abilities.
-                </p>
-              </div>
-
-              <div className="p-8">
-                <ul className="mb-8 space-y-4">
-                  {instituteHighlights.map((item) => (
-                    <li
-                      key={item}
-                      className="flex items-start gap-3 text-sm text-slate-700"
-                    >
-                      <CheckCircle2
-                        size={19}
-                        className="mt-0.5 shrink-0 text-[#542080]"
-                      />
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-
-                <Link
-                  to="/courses"
-                  className="inline-flex items-center gap-2 text-sm font-bold text-[#542080] hover:text-[#B8860B]"
-                >
-                  Explore Institute Programmes
-                  <ArrowRight size={17} />
-                </Link>
-              </div>
-            </article>
+          <div className="mt-8 text-center">
+            <Link
+              to="/academics"
+              className="inline-flex items-center gap-3 rounded-lg bg-[#542080] px-7 py-3.5 text-sm font-bold text-white transition-colors hover:bg-[#3C1461]"
+            >
+              Explore Our Academic Programmes
+              <ArrowRight size={17} />
+            </Link>
           </div>
         </div>
       </section>
@@ -546,9 +567,9 @@ export default function About() {
           CORE VALUES
       ================================================== */}
 
-      <section className="bg-[#F8F9FE] px-5 py-20 sm:px-8 lg:py-24">
+      <section className="bg-white px-5 py-14 sm:px-8 lg:py-20">
         <div className="mx-auto max-w-7xl">
-          <div className="mb-14 text-center">
+          <div className="mb-10 text-center">
             <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[#542080]">
               Our Core Values
             </p>
@@ -560,7 +581,7 @@ export default function About() {
             <div className="mx-auto mt-5 h-1 w-14 rounded-full bg-[#F5BE20]" />
           </div>
 
-          <div className="grid gap-7 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {values.map((value) => {
               const Icon = value.icon;
 
@@ -591,7 +612,7 @@ export default function About() {
           STUDENT EXPERIENCE
       ================================================== */}
 
-      <section className="bg-white px-5 py-20 sm:px-8 lg:py-24">
+      <section className="bg-[#F8F9FE] px-5 py-14 sm:px-8 lg:py-20">
         <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-2">
           <div>
             <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[#542080]">
@@ -600,7 +621,7 @@ export default function About() {
 
             <h2 className="mb-6 text-3xl font-extrabold text-[#101A44] sm:text-4xl">
               Learning, Growth
-              <span className="text-[#542080]"> & Discovery</span>
+              <span className="text-[#542080]"> &amp; Discovery</span>
             </h2>
 
             <p className="mb-7 text-sm leading-8 text-slate-600 sm:text-base">
@@ -612,9 +633,9 @@ export default function About() {
 
             <Link
               to="/student-life"
-              className="inline-flex items-center gap-2 text-sm font-bold text-[#542080] hover:text-[#B8860B]"
+              className="inline-flex items-center gap-2 text-sm font-bold text-[#542080] transition-colors hover:text-[#B8860B]"
             >
-              Discover Student Life
+              Discover School Life
               <ArrowRight size={17} />
             </Link>
           </div>
@@ -649,133 +670,132 @@ export default function About() {
       </section>
 
       {/* ==================================================
-          LOCATION
+          VISIT OUR SCHOOL
       ================================================== */}
 
-      {/* LOCATION */}
-      <section className="bg-[#F8F9FE] px-5 py-20 sm:px-8 lg:py-24">
+      <section className="bg-white px-5 py-14 sm:px-8 lg:py-20">
         <div className="mx-auto max-w-7xl">
-          <div className="mx-auto mb-12 max-w-3xl text-center">
-            <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[#542080]">
-              Find Us
-            </p>
+          <div className="overflow-hidden rounded-3xl border border-slate-100 bg-[#F8F9FE]">
+            <div className="grid items-center gap-8 p-8 sm:p-10 lg:grid-cols-[1.3fr_1fr] lg:p-12">
+              {/* Location Introduction */}
 
-            <h2 className="text-3xl font-extrabold text-[#101A44] sm:text-4xl">
-              Visit Innovar
-            </h2>
+              <div>
+                <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-xl bg-[#F1EBFA]">
+                  <MapPin size={28} className="text-[#542080]" />
+                </div>
 
-            <div className="mx-auto my-5 h-1 w-14 rounded-full bg-[#F5BE20]" />
+                <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[#542080]">
+                  Find Us
+                </p>
 
-            <p className="text-sm leading-8 text-slate-600">
-              Our two institutions are conveniently located next to each other
-              in Amalemba Afya, Kakamega, Kenya. Each occupies its own separate
-              compound.
-            </p>
-          </div>
+                <h2 className="mb-4 text-3xl font-extrabold text-[#101A44] sm:text-4xl">
+                  Visit Our School
+                </h2>
 
-          <div className="grid gap-6 md:grid-cols-2">
-            {/* INTERNATIONAL SCHOOL */}
-            <article className="flex flex-col rounded-2xl border border-slate-100 bg-white p-8 shadow-sm sm:p-10">
-              <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-xl bg-[#F1EBFA]">
-                <GraduationCap size={28} className="text-[#542080]" />
+                <p className="text-sm leading-8 text-slate-600 sm:text-base">
+                  We welcome prospective parents and families to discover our
+                  learning environment and learn more about educational
+                  opportunities at Innovar International School.
+                </p>
               </div>
 
-              <h3 className="mb-3 text-xl font-extrabold text-[#101A44]">
-                Innovar International School
-              </h3>
+              {/* School Address */}
 
-              <p className="mb-4 text-sm leading-7 text-slate-600">
-                Amalemba Afya, off Kisumu–Kakamega Road. Approximately 100
-                metres from the Rubis roundabout, next to Child Welfare Society
-                of Kenya, Kakamega.
-              </p>
+              <div className="rounded-2xl border border-slate-100 bg-white p-7 shadow-sm sm:p-8">
+                <h3 className="mb-4 text-lg font-extrabold text-[#101A44]">
+                  Innovar International School
+                </h3>
 
-              <p className="mb-6 text-sm leading-7 text-slate-600">
-                Our dedicated school compound provides a learning environment
-                for kindergarten, primary and secondary education.
-              </p>
+                <div className="flex items-start gap-3">
+                  <MapPin size={20} className="mt-1 shrink-0 text-[#542080]" />
 
-              <a
-                href="https://www.google.com/maps/search/?api=1&query=Innovar%20International%20School%20Kakamega"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-auto inline-flex items-center gap-2 text-sm font-bold text-[#542080] hover:text-[#B8860B]"
-              >
-                Find the School
-                <ExternalLink size={16} />
-              </a>
-            </article>
+                  <p className="text-sm leading-7 text-slate-600">
+                    Amalemba Afya, off Kisumu–Kakamega Road. Approximately 100
+                    metres from the Rubis roundabout, next to Child Welfare
+                    Society of Kenya, Kakamega.
+                  </p>
+                </div>
 
-            {/* INNOVAR INSTITUTE */}
-            <article className="flex flex-col rounded-2xl border border-slate-100 bg-white p-8 shadow-sm sm:p-10">
-              <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-xl bg-[#FFF6DA]">
-                <Laptop size={28} className="text-[#B8860B]" />
+                <div className="mt-6 flex flex-wrap gap-4">
+                  <a
+                    href="https://www.google.com/maps/search/?api=1&query=Innovar%20International%20School%20Kakamega"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 text-sm font-bold text-[#542080] transition-colors hover:text-[#B8860B]"
+                  >
+                    Get Directions
+                    <ExternalLink size={15} />
+                  </a>
+
+                  <Link
+                    to="/contact"
+                    className="inline-flex items-center gap-2 text-sm font-bold text-[#542080] transition-colors hover:text-[#B8860B]"
+                  >
+                    Contact Us
+                    <ArrowRight size={15} />
+                  </Link>
+                </div>
               </div>
-
-              <h3 className="mb-3 text-xl font-extrabold text-[#101A44]">
-                Innovar Institute
-              </h3>
-
-              <p className="mb-4 text-sm leading-7 text-slate-600">
-                Adjacent to Innovar International School, Amalemba Afya,
-                Kakamega, Kenya.
-              </p>
-
-              <p className="mb-6 text-sm leading-7 text-slate-600">
-                The Institute occupies a separate neighbouring compound
-                dedicated to practical technical, digital and career-focused
-                training.
-              </p>
-
-              <Link
-                to="/courses"
-                className="mt-auto inline-flex items-center gap-2 text-sm font-bold text-[#542080] hover:text-[#B8860B]"
-              >
-                Explore Institute Programmes
-                <ArrowRight size={16} />
-              </Link>
-            </article>
+            </div>
           </div>
-
-          <p className="mt-7 text-center text-xs text-slate-500">
-            Please confirm your destination and the relevant entrance before
-            travelling.
-          </p>
         </div>
       </section>
 
       {/* ==================================================
-          CALL TO ACTION
+          ADMISSIONS CALL TO ACTION
       ================================================== */}
 
-      <section className="bg-[#542080] px-5 py-20 sm:px-8">
+      <section className="relative isolate overflow-hidden bg-[#542080] px-5 py-16 sm:px-8 lg:py-20">
+        {/* Decorative Background */}
+
+        <div
+          aria-hidden="true"
+          className="absolute -right-32 -top-32 -z-10 h-96 w-96 rounded-full bg-white/5"
+        />
+
+        <div
+          aria-hidden="true"
+          className="absolute -bottom-40 -left-24 -z-10 h-96 w-96 rounded-full bg-[#101A44]/20"
+        />
+
         <div className="mx-auto max-w-4xl text-center">
+          <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-white/10 text-[#F5BE20]">
+            <GraduationCap size={34} />
+          </div>
+
           <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[#F5BE20]">
-            Your Journey Starts Here
+            Your Child's Journey Starts Here
           </p>
 
-          <h2 className="mb-6 text-3xl font-extrabold text-white sm:text-4xl">
+          <h2 className="mb-6 text-3xl font-extrabold text-white sm:text-4xl lg:text-5xl">
             Aspire. Actualize. Inspire.
           </h2>
 
           <p className="mx-auto mb-9 max-w-2xl text-sm leading-8 text-white/80 sm:text-base">
-            Explore the educational opportunities available at Innovar
-            International School and Innovar Institute, and take the next step
-            towards your learning goals.
+            Discover how Innovar International School can support your child's
+            academic journey, personal development and aspirations for the
+            future.
           </p>
 
           <div className="flex flex-wrap justify-center gap-4">
             <Link
-              to="/admissions"
-              className="inline-flex items-center gap-2 rounded-lg bg-[#F5BE20] px-7 py-3.5 text-sm font-bold text-[#092C80] transition-colors hover:bg-[#FFD34D]"
+              to="/apply"
+              className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#F5BE20] px-7 py-3.5 text-sm font-extrabold text-[#101A44] transition-colors hover:bg-[#FFD34D]"
             >
-              Explore Admissions
+              Apply for Admission
               <ArrowRight size={17} />
             </Link>
 
             <Link
+              to="/admissions"
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-white/60 px-7 py-3.5 text-sm font-bold text-white transition-colors hover:bg-white hover:text-[#542080]"
+            >
+              Explore Admissions
+            </Link>
+
+            <Link
               to="/contact"
-              className="inline-flex items-center gap-2 rounded-lg border border-white/60 px-7 py-3.5 text-sm font-bold text-white transition-colors hover:bg-white hover:text-[#542080]"
+              className="inline-flex items-center justify-center gap-2 rounded-lg px-6 py-3.5 text-sm font-bold text-white transition-colors hover:text-[#F5BE20]"
             >
               Contact Us
             </Link>

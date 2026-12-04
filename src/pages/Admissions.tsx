@@ -1,277 +1,355 @@
 ﻿import { useState } from "react";
 import { Link } from "react-router-dom";
+
 import {
   ArrowRight,
   Baby,
   BookOpen,
+  CalendarDays,
   CheckCircle2,
   ChevronDown,
-  ChevronUp,
   ClipboardList,
+  Download,
   FileText,
   GraduationCap,
-  Laptop,
   Mail,
+  MapPin,
   MessageCircle,
   PhoneCall,
   School,
-  Send,
   ShieldCheck,
-
+  Users,
 } from "lucide-react";
 
 import PageHeader from "../components/common/PageHeader";
 
-type AdmissionType = "school" | "institute";
+// ==============================================
+// ADMISSION PROCESS
+// ==============================================
 
 const admissionSteps = [
   {
     icon: BookOpen,
-    title: "Explore",
+    title: "Explore Our School",
     description:
-      "Review the available academic pathways or training programmes.",
-  },
-  {
-    icon: MessageCircle,
-    title: "Enquire",
-    description:
-      "Contact the admissions team to confirm availability, fees and entry requirements.",
+      "Discover our academic pathways, learning environment and the appropriate year group for your child.",
+    link: "/academics",
+    linkLabel: "Explore Academics",
   },
   {
     icon: FileText,
-    title: "Apply",
+    title: "Submit an Application",
     description:
-      "Complete the applicable application process and provide the requested information.",
+      "Complete our online admission form with the learner's details, academic background and parent or guardian information.",
+    link: "/apply",
+    linkLabel: "Apply Online",
+  },
+  {
+    icon: MessageCircle,
+    title: "Admissions Review",
+    description:
+      "Our admissions team will review your application and provide guidance on placement, requirements and availability.",
+    link: "/contact",
+    linkLabel: "Contact Admissions",
   },
   {
     icon: CheckCircle2,
-    title: "Confirm",
+    title: "Confirm Enrolment",
     description:
-      "Receive guidance on the next steps, enrolment arrangements and reporting.",
+      "Follow the guidance provided by our admissions team to complete enrolment and prepare for your child's learning journey.",
+    link: "/downloads",
+    linkLabel: "View Resources",
   },
 ];
+
+// ==============================================
+// ACADEMIC PATHWAYS
+// ==============================================
 
 const schoolLevels = [
   {
     icon: Baby,
-    name: "Kindergarten",
-    description: "Nursery and Reception",
+    name: "Early Years",
+    description: "Play Group, Kindergarten and Reception",
+    age: "3–6 years",
+    slug: "kindergarten",
+    color: "#542080",
   },
   {
     icon: BookOpen,
-    name: "Primary",
-    description: "Years 1â€“6",
+    name: "Primary School",
+    description: "Years 1–6",
+    age: "5–12 years",
+    slug: "primary-school",
+    color: "#092C80",
   },
   {
     icon: School,
     name: "Lower Secondary",
-    description: "Years 7â€“9",
+    description: "Years 7–9",
+    age: "11–14 years",
+    slug: "lower-secondary",
+    color: "#542080",
   },
   {
     icon: GraduationCap,
-    name: "IGCSE",
-    description: "Years 10â€“11",
+    name: "Upper Secondary",
+    description: "Years 10–11 · IGCSE",
+    age: "14–17 years",
+    slug: "igcse",
+    color: "#092C80",
+  },
+  {
+    icon: GraduationCap,
+    name: "Advanced Level",
+    description: "Cambridge International AS & A Level",
+    age: "16–22 years",
+    slug: "a-level",
+    color: "#542080",
   },
 ];
 
-const schoolEnquiryItems = [
-  "Learner's age and intended year group",
+// ==============================================
+// APPLICATION PREPARATION
+// ==============================================
+
+const applicationItems = [
+  "Learner's full name and date of birth",
+  "Intended academic pathway and year group",
   "Previous school or learning background",
-  "Preferred curriculum pathway",
-  "Day or boarding preference",
+  "Previous curriculum, where applicable",
+  "Parent or guardian contact information",
+  "Preferred admission period",
+  "Day or boarding preference, where applicable",
   "Any additional learning support requirements",
 ];
 
-const instituteEnquiryItems = [
-  "Preferred training programme",
-  "Previous educational background",
-  "Learning objectives or career interests",
-  "Preferred training arrangement",
-  "Programme entry requirements and availability",
-];
+// ==============================================
+// ADMISSIONS FAQs
+// ==============================================
 
 const faqs = [
   {
     question: "How do I apply to Innovar International School?",
     answer:
-      "Begin by contacting the admissions team with the learner's intended year group. The team can explain the applicable requirements, availability and application process.",
+      "You can begin by completing our online application form. Select your child's intended academic pathway and year group, provide the required learner and parent or guardian information, and submit the application. Our admissions team will guide you through the next steps.",
+    link: "/apply",
+    linkLabel: "Start Your Application",
   },
   {
-    question: "Does Innovar offer day and boarding options?",
+    question: "What age can my child join Innovar International School?",
     answer:
-      "Innovar International School offers day and boarding arrangements. Contact admissions to confirm availability and arrangements for the relevant year group.",
+      "Our Early Years pathway caters for learners aged approximately 3–6 years. Other academic pathways accommodate learners at different stages of their education. Placement is guided by the learner's age, academic background and the school's admission requirements.",
+    link: "/academics",
+    linkLabel: "View Academic Pathways",
   },
   {
     question: "Which international academic pathways are offered?",
     answer:
-      "Innovar International School describes its academic offering as including Cambridge International Education and Pearson Edexcel pathways. Confirm the available subjects and qualifications directly with the school.",
+      "Our academic pathways include Early Years, Primary School, Lower Secondary, Upper Secondary and Advanced Level. Innovar's international education offering includes Cambridge International Education and Pearson Edexcel pathways. Contact the school to confirm the available subjects and qualifications.",
+    link: "/academics",
+    linkLabel: "Explore Academics",
   },
   {
-    question: "Can I apply for Innovar Institute training?",
+    question: "Can my child transfer from another school or curriculum?",
     answer:
-      "You can enquire about Innovar Institute's technical and digital skills programmes. The institute can confirm which courses are currently accepting applications and their specific requirements.",
+      "Parents and guardians can submit an application for a learner transferring from another school or curriculum. Our admissions team will review the learner's previous educational background and provide guidance on appropriate placement.",
+    link: "/apply",
+    linkLabel: "Submit an Application",
   },
   {
-    question: "Where can I find the fees and intake dates?",
+    question: "Does Innovar offer day and boarding options?",
     answer:
-      "Fees, payment arrangements and intake dates should be confirmed with the admissions team for the specific school level or institute programme.",
+      "Innovar International School offers day and boarding arrangements. Please contact our admissions team to confirm availability and arrangements for your child's intended year group.",
+    link: "/contact",
+    linkLabel: "Enquire About Boarding",
+  },
+  {
+    question: "Where can I find the school fees?",
+    answer:
+      "School fees and payment arrangements should be confirmed with the admissions team for the learner's intended academic level. You may also visit our Downloads page to access any available published admission documents.",
+    link: "/downloads",
+    linkLabel: "View Available Downloads",
+  },
+  {
+    question: "What documents are required for admission?",
+    answer:
+      "Admission documentation may vary depending on the learner's academic level and previous educational background. Our admissions team will advise you on the applicable documents after reviewing your enquiry or application.",
+    link: "/contact",
+    linkLabel: "Contact Admissions",
+  },
+  {
+    question: "Can I visit the school before applying?",
+    answer:
+      "Parents and guardians are encouraged to contact the school to arrange a visit and learn more about our academic programmes, learning environment and admission arrangements.",
+    link: "/contact",
+    linkLabel: "Arrange a School Visit",
+  },
+  {
+    question: "Does submitting an application guarantee admission?",
+    answer:
+      "Submitting an application begins the admission review process. Final admission is subject to the school's applicable requirements, availability and confirmation by the admissions team.",
+    link: "/contact",
+    linkLabel: "Speak to Admissions",
   },
 ];
 
+// ==============================================
+// MAIN COMPONENT
+// ==============================================
+
 export default function Admissions() {
-  const [admissionType, setAdmissionType] = useState<AdmissionType>("school");
-
   const [openFaq, setOpenFaq] = useState<number | null>(0);
-
-  const isSchool = admissionType === "school";
-
-  const enquiryItems = isSchool ? schoolEnquiryItems : instituteEnquiryItems;
 
   return (
     <>
       <PageHeader
         title="Admissions"
-        subtitle="Begin your learning journey with Innovar International School or Innovar Institute."
+        subtitle="Begin your child's educational journey at Innovar International School."
       />
 
-      {/* Introduction */}
-      <section className="bg-white px-5 py-20 sm:px-8 lg:py-24">
-        <div className="mx-auto max-w-7xl">
-          <div className="mx-auto mb-14 max-w-3xl text-center">
-            <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[#542080]">
-              Join the Innovar Community
-            </p>
+      {/* ====================================== */}
+      {/* ADMISSIONS INTRODUCTION */}
+      {/* ====================================== */}
 
-            <h2 className="text-3xl font-extrabold text-[#101A44] sm:text-4xl lg:text-5xl">
-              Your Journey
-              <span className="text-[#542080]"> Begins Here</span>
+      <section className="bg-white px-5 py-14 sm:px-8 lg:py-20">
+        <div className="mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:gap-16">
+          <div>
+            <span className="mb-5 inline-flex items-center gap-2 rounded-full bg-[#542080]/10 px-4 py-2 text-xs font-bold text-[#542080]">
+              <GraduationCap size={17} />
+              Welcome to Innovar
+            </span>
+
+            <h2 className="text-3xl font-extrabold leading-tight text-[#101A44] sm:text-4xl lg:text-5xl">
+              Your Child's Future
+              <span className="block text-[#542080]">Begins Here</span>
             </h2>
 
-            <div className="mx-auto my-5 h-1 w-14 rounded-full bg-[#F5BE20]" />
+            <div className="my-6 h-1 w-16 rounded-full bg-[#F5BE20]" />
 
             <p className="text-sm leading-8 text-slate-600 sm:text-base">
-              Whether you are exploring international education for your child
-              or practical skills training for yourself, our admissions
-              information will help you identify the right starting point.
+              Choosing the right school is an important decision in every
+              child's educational journey. At Innovar International School, we
+              are committed to supporting learners as they develop their
+              knowledge, confidence and potential.
             </p>
+
+            <p className="mt-4 text-sm leading-8 text-slate-600 sm:text-base">
+              Whether your child is beginning their education or transferring
+              from another school, our admissions team is available to guide you
+              through the application and enrolment process.
+            </p>
+
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link
+                to="/apply"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#F5BE20] px-7 py-4 text-sm font-extrabold text-[#101A44] transition hover:bg-[#E5AB10]"
+              >
+                Apply for Admission
+                <ArrowRight size={18} />
+              </Link>
+
+              <Link
+                to="/contact"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#542080]/30 px-7 py-4 text-sm font-bold text-[#542080] transition hover:bg-[#542080]/5"
+              >
+                <PhoneCall size={17} />
+                Contact Admissions
+              </Link>
+            </div>
           </div>
 
-          {/* Pathway selector */}
-          <div className="grid gap-6 md:grid-cols-2">
-            <button
-              type="button"
-              onClick={() => setAdmissionType("school")}
-              aria-pressed={isSchool}
-              className={`rounded-2xl border-2 p-7 text-left transition-all duration-300 sm:p-8 ${
-                isSchool
-                  ? "border-[#542080] bg-[#F7F1FC] shadow-lg"
-                  : "border-slate-100 bg-white hover:border-[#542080]/40 hover:shadow-md"
-              }`}
-            >
-              <div className="mb-5 flex items-center justify-between">
-                <div className="flex h-16 w-16 items-center justify-center rounded-xl bg-[#542080] text-white">
-                  <GraduationCap size={32} />
-                </div>
+          {/* Admission quick information */}
 
-                <div
-                  className={`flex h-7 w-7 items-center justify-center rounded-full border-2 ${
-                    isSchool
-                      ? "border-[#542080] bg-[#542080] text-white"
-                      : "border-slate-300 text-transparent"
-                  }`}
-                >
-                  <CheckCircle2 size={19} />
-                </div>
+          <div className="relative overflow-hidden rounded-3xl bg-[#101A44] p-7 text-white shadow-xl sm:p-9">
+            <div
+              aria-hidden="true"
+              className="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-[#542080]/30"
+            />
+
+            <div
+              aria-hidden="true"
+              className="absolute -bottom-24 -left-20 h-64 w-64 rounded-full bg-white/5"
+            />
+
+            <div className="relative">
+              <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-white/10 text-[#F5BE20]">
+                <ClipboardList size={28} />
               </div>
 
-              <h3 className="mb-3 text-xl font-extrabold text-[#101A44] sm:text-2xl">
-                Innovar International School
+              <h3 className="text-2xl font-extrabold">
+                Admissions Information
               </h3>
 
-              <p className="mb-4 text-sm leading-7 text-slate-600">
-                International academic education from Kindergarten through
-                IGCSE.
+              <p className="mt-3 text-sm leading-7 text-white/75">
+                Everything you need to begin your child's admission journey.
               </p>
 
-              <span className="inline-flex items-center gap-2 text-sm font-bold text-[#542080]">
-                School Admissions
-                <ArrowRight size={16} />
-              </span>
-            </button>
+              <div className="mt-7 space-y-5">
+                <AdmissionFact
+                  icon={<GraduationCap size={21} />}
+                  label="Academic Pathways"
+                  value="Early Years to Advanced Level"
+                />
 
-            <button
-              type="button"
-              onClick={() => setAdmissionType("institute")}
-              aria-pressed={!isSchool}
-              className={`rounded-2xl border-2 p-7 text-left transition-all duration-300 sm:p-8 ${
-                !isSchool
-                  ? "border-[#542080] bg-[#F7F1FC] shadow-lg"
-                  : "border-slate-100 bg-white hover:border-[#542080]/40 hover:shadow-md"
-              }`}
-            >
-              <div className="mb-5 flex items-center justify-between">
-                <div className="flex h-16 w-16 items-center justify-center rounded-xl bg-[#092C80] text-white">
-                  <Laptop size={31} />
-                </div>
+                <AdmissionFact
+                  icon={<CalendarDays size={21} />}
+                  label="Applications"
+                  value="Online application available"
+                />
 
-                <div
-                  className={`flex h-7 w-7 items-center justify-center rounded-full border-2 ${
-                    !isSchool
-                      ? "border-[#542080] bg-[#542080] text-white"
-                      : "border-slate-300 text-transparent"
-                  }`}
-                >
-                  <CheckCircle2 size={19} />
-                </div>
+                <AdmissionFact
+                  icon={<Users size={21} />}
+                  label="Schooling Options"
+                  value="Day and boarding, subject to availability"
+                />
+
+                <AdmissionFact
+                  icon={<MapPin size={21} />}
+                  label="Location"
+                  value="Amalemba Afya, Kakamega, Kenya"
+                />
               </div>
 
-              <h3 className="mb-3 text-xl font-extrabold text-[#101A44] sm:text-2xl">
-                Innovar Institute
-              </h3>
-
-              <p className="mb-4 text-sm leading-7 text-slate-600">
-                Technical, vocational and digital skills training opportunities.
-              </p>
-
-              <span className="inline-flex items-center gap-2 text-sm font-bold text-[#542080]">
-                Institute Admissions
-                <ArrowRight size={16} />
-              </span>
-            </button>
+              <Link
+                to="/downloads"
+                className="mt-8 flex items-center justify-center gap-2 rounded-xl border border-white/25 px-5 py-3.5 text-sm font-bold text-white transition hover:bg-white/10"
+              >
+                <Download size={18} />
+                Admission Resources
+              </Link>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Admissions process */}
-      <section className="bg-[#F8F9FE] px-5 py-20 sm:px-8 lg:py-24">
+      {/* ====================================== */}
+      {/* ADMISSION PROCESS */}
+      {/* ====================================== */}
+
+      <section className="bg-[#F8F9FE] px-5 py-14 sm:px-8 lg:py-20">
         <div className="mx-auto max-w-7xl">
-          <div className="mb-14 text-center">
-            <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[#542080]">
-              Getting Started
-            </p>
+          <SectionHeading
+            eyebrow="Getting Started"
+            title="Your Admission Journey"
+            description="Follow these four steps to begin your child's educational journey at Innovar."
+          />
 
-            <h2 className="text-3xl font-extrabold text-[#101A44] sm:text-4xl">
-              Admission Process
-            </h2>
-
-            <div className="mx-auto mt-5 h-1 w-14 rounded-full bg-[#F5BE20]" />
-          </div>
-
-          <div className="grid gap-7 md:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {admissionSteps.map((step, index) => {
               const Icon = step.icon;
 
               return (
                 <article
                   key={step.title}
-                  className="rounded-2xl border border-slate-100 bg-white p-7 shadow-sm"
+                  className="group flex flex-col rounded-2xl border border-slate-100 bg-white p-6 shadow-sm transition-all hover:-translate-y-1 hover:shadow-lg"
                 >
-                  <div className="mb-6 flex items-center justify-between">
-                    <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-[#F1EBFA]">
-                      <Icon size={27} className="text-[#542080]" />
+                  <div className="mb-5 flex items-center justify-between">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#542080]/10 text-[#542080]">
+                      <Icon size={25} />
                     </div>
 
-                    <span className="text-4xl font-black text-[#542080]/20">
+                    <span className="text-4xl font-black text-[#542080]/15">
                       {String(index + 1).padStart(2, "0")}
                     </span>
                   </div>
@@ -280,9 +358,20 @@ export default function Admissions() {
                     {step.title}
                   </h3>
 
-                  <p className="text-sm leading-7 text-slate-600">
+                  <p className="mb-5 flex-1 text-sm leading-7 text-slate-600">
                     {step.description}
                   </p>
+
+                  <Link
+                    to={step.link}
+                    className="inline-flex items-center gap-2 border-t border-slate-100 pt-4 text-sm font-bold text-[#542080] hover:text-[#092C80]"
+                  >
+                    {step.linkLabel}
+                    <ArrowRight
+                      size={16}
+                      className="transition-transform group-hover:translate-x-1"
+                    />
+                  </Link>
                 </article>
               );
             })}
@@ -290,274 +379,502 @@ export default function Admissions() {
         </div>
       </section>
 
-      {/* Selected pathway details */}
-      <section
-        aria-live="polite"
-        className="bg-white px-5 py-20 sm:px-8 lg:py-24"
-      >
+      {/* ====================================== */}
+      {/* ACADEMIC ENTRY LEVELS */}
+      {/* ====================================== */}
+
+      <section className="bg-white px-5 py-14 sm:px-8 lg:py-20">
         <div className="mx-auto max-w-7xl">
-          <div className="mb-12">
-            <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[#542080]">
-              Admission Information
-            </p>
+          <SectionHeading
+            eyebrow="Academic Pathways"
+            title="Find the Right Starting Point"
+            description="Explore the academic levels available at Innovar International School."
+          />
 
-            <h2 className="text-3xl font-extrabold text-[#101A44] sm:text-4xl">
-              {isSchool
-                ? "International School Admissions"
-                : "Innovar Institute Admissions"}
-            </h2>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            {schoolLevels.map((level) => {
+              const Icon = level.icon;
 
-            <div className="mt-5 h-1 w-14 rounded-full bg-[#F5BE20]" />
-          </div>
+              return (
+                <article
+                  key={level.slug}
+                  className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5 transition-all hover:border-[#542080]/40 hover:shadow-md"
+                >
+                  <div
+                    style={{
+                      backgroundColor: `${level.color}12`,
+                      color: level.color,
+                    }}
+                    className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl"
+                  >
+                    <Icon size={25} />
+                  </div>
 
-          <div className="grid gap-8 lg:grid-cols-2">
-            <div className="rounded-2xl border border-slate-100 bg-[#F8F9FE] p-8 sm:p-10">
-              <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-xl bg-[#F1EBFA]">
-                {isSchool ? (
-                  <School size={27} className="text-[#542080]" />
-                ) : (
-                  <Laptop size={27} className="text-[#542080]" />
-                )}
-              </div>
+                  <span className="mb-3 w-fit rounded-full bg-[#F5BE20]/15 px-3 py-1 text-xs font-bold text-[#101A44]">
+                    Ages {level.age}
+                  </span>
 
-              <h3 className="mb-5 text-2xl font-extrabold text-[#101A44]">
-                {isSchool
-                  ? "Available Academic Pathways"
-                  : "Explore Training Programmes"}
-              </h3>
+                  <h3 className="mb-2 text-base font-extrabold text-[#101A44]">
+                    {level.name}
+                  </h3>
 
-              {isSchool ? (
-                <div className="space-y-4">
-                  {schoolLevels.map((level) => {
-                    const Icon = level.icon;
-
-                    return (
-                      <div
-                        key={level.name}
-                        className="flex items-center gap-4 rounded-xl bg-white p-4"
-                      >
-                        <Icon size={23} className="shrink-0 text-[#542080]" />
-
-                        <div>
-                          <p className="text-sm font-bold text-[#101A44]">
-                            {level.name}
-                          </p>
-
-                          <p className="text-xs text-slate-500">
-                            {level.description}
-                          </p>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              ) : (
-                <>
-                  <p className="mb-6 text-sm leading-8 text-slate-600">
-                    Innovar Institute focuses on practical technology and
-                    digital skills training. Explore the available programme
-                    listings and confirm entry requirements directly with the
-                    institute.
+                  <p className="mb-5 flex-1 text-sm leading-6 text-slate-500">
+                    {level.description}
                   </p>
 
                   <Link
-                    to="/courses"
-                    className="inline-flex items-center gap-2 text-sm font-bold text-[#542080] hover:text-[#B8860B]"
+                    to={`/apply?programme=${encodeURIComponent(level.slug)}`}
+                    className="inline-flex items-center justify-between gap-2 border-t border-slate-100 pt-4 text-sm font-bold text-[#542080] hover:text-[#092C80]"
                   >
-                    Browse Institute Programmes
-                    <ArrowRight size={17} />
+                    Apply Now
+                    <ArrowRight size={16} />
                   </Link>
-                </>
-              )}
-            </div>
+                </article>
+              );
+            })}
+          </div>
 
-            {/* Enquiry preparation */}
-            <div className="rounded-2xl bg-[#101A44] p-8 text-white sm:p-10">
-              <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-xl bg-white/10">
-                <ClipboardList size={27} className="text-[#F5BE20]" />
-              </div>
+          <div className="mt-6 flex items-start gap-3 rounded-xl bg-[#F8F9FE] p-4">
+            <ShieldCheck size={20} className="mt-0.5 shrink-0 text-[#542080]" />
 
-              <h3 className="mb-4 text-2xl font-extrabold">
-                Before You Enquire
-              </h3>
+            <p className="text-xs leading-6 text-slate-600 sm:text-sm">
+              Age ranges are indicative. Final year-group placement is guided by
+              the learner's age, educational background and the school's
+              admission requirements.
+            </p>
+          </div>
 
-              <p className="mb-7 text-sm leading-8 text-white/75">
-                Having the following information ready can help the admissions
-                team guide you more effectively.
-              </p>
-
-              <ul className="space-y-5">
-                {enquiryItems.map((item) => (
-                  <li
-                    key={item}
-                    className="flex items-start gap-3 text-sm leading-7 text-white/85"
-                  >
-                    <CheckCircle2
-                      size={19}
-                      className="mt-1 shrink-0 text-[#F5BE20]"
-                    />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-
-              <p className="mt-7 border-t border-white/15 pt-5 text-xs leading-6 text-white/60">
-                This is an enquiry preparation checklist, not a formal list of
-                mandatory admission documents.
-              </p>
-            </div>
+          <div className="mt-7 text-center">
+            <Link
+              to="/academics"
+              className="inline-flex items-center gap-2 rounded-xl border border-[#542080]/30 px-6 py-3.5 text-sm font-bold text-[#542080] transition hover:bg-[#542080]/5"
+            >
+              Explore All Academic Pathways
+              <ArrowRight size={17} />
+            </Link>
           </div>
         </div>
       </section>
 
-      {/* Support and enquiries */}
-      <section className="bg-[#F8F9FE] px-5 py-20 sm:px-8 lg:py-24">
-        <div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-2">
-          <div className="rounded-2xl border border-slate-100 bg-white p-8 shadow-sm sm:p-10">
-            <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-xl bg-[#F1EBFA]">
-              <PhoneCall size={27} className="text-[#542080]" />
+      {/* ====================================== */}
+      {/* APPLICATION PREPARATION */}
+      {/* ====================================== */}
+
+      <section className="bg-[#F8F9FE] px-5 py-14 sm:px-8 lg:py-20">
+        <div className="mx-auto grid max-w-7xl items-start gap-7 lg:grid-cols-2">
+          {/* Application checklist */}
+
+          <div className="rounded-2xl border border-slate-100 bg-white p-7 shadow-sm sm:p-9">
+            <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-xl bg-[#542080]/10 text-[#542080]">
+              <ClipboardList size={28} />
             </div>
 
-            <h3 className="mb-4 text-2xl font-extrabold text-[#101A44]">
-              Need Help Applying?
-            </h3>
-
-            <p className="mb-7 text-sm leading-8 text-slate-600">
-              Contact the Innovar admissions team for guidance on curriculum
-              pathways, programme availability, fees, entry requirements and
-              application arrangements.
+            <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[#542080]">
+              Be Prepared
             </p>
 
+            <h2 className="text-2xl font-extrabold text-[#101A44] sm:text-3xl">
+              Before You Apply
+            </h2>
+
+            <p className="mb-7 mt-4 text-sm leading-7 text-slate-600">
+              Having the following information ready will help you complete your
+              application and enable our admissions team to assist you more
+              effectively.
+            </p>
+
+            <ul className="space-y-4">
+              {applicationItems.map((item) => (
+                <li
+                  key={item}
+                  className="flex items-start gap-3 text-sm leading-6 text-slate-600"
+                >
+                  <CheckCircle2
+                    size={19}
+                    className="mt-0.5 shrink-0 text-[#542080]"
+                  />
+
+                  {item}
+                </li>
+              ))}
+            </ul>
+
+            <div className="mt-7 rounded-xl border border-[#F5BE20]/30 bg-[#F5BE20]/10 p-4">
+              <p className="text-xs leading-6 text-slate-600">
+                This is an application preparation checklist, not a formal list
+                of mandatory admission documents. Our admissions team will
+                confirm any additional requirements.
+              </p>
+            </div>
+
             <Link
-              to="/contact"
-              className="inline-flex items-center gap-2 rounded-lg bg-[#542080] px-7 py-3.5 text-sm font-bold text-white transition-colors hover:bg-[#3C1461]"
+              to="/apply"
+              className="mt-7 inline-flex items-center gap-2 rounded-xl bg-[#542080] px-6 py-3.5 text-sm font-bold text-white transition hover:bg-[#3C1461]"
             >
-              Contact Admissions
+              Start Online Application
               <ArrowRight size={17} />
             </Link>
           </div>
 
-          <div className="rounded-2xl bg-[#542080] p-8 text-white sm:p-10">
-            <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-xl bg-white/10">
-              <Mail size={27} className="text-[#F5BE20]" />
+          {/* Admission resources */}
+
+          <div className="space-y-5">
+            <div className="rounded-2xl bg-[#101A44] p-7 text-white sm:p-9">
+              <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-xl bg-white/10 text-[#F5BE20]">
+                <Download size={27} />
+              </div>
+
+              <h3 className="text-2xl font-extrabold">
+                Admission Documents & Resources
+              </h3>
+
+              <p className="mt-4 text-sm leading-7 text-white/75">
+                Access available school documents, admission information and
+                other useful resources through our Downloads page.
+              </p>
+
+              <Link
+                to="/downloads"
+                className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#F5BE20] px-6 py-3.5 text-sm font-extrabold text-[#101A44] transition hover:bg-[#E5AB10]"
+              >
+                <Download size={18} />
+                View Downloads
+              </Link>
             </div>
 
-            <h3 className="mb-4 text-2xl font-extrabold">
-              Make an Admissions Enquiry
-            </h3>
+            {/* Fees and intake information */}
 
-            <p className="mb-7 text-sm leading-8 text-white/80">
-              Tell us whether you are interested in Innovar International School
-              or Innovar Institute. Our contact page is the starting point for
-              your enquiry.
+            <div className="rounded-2xl border border-slate-100 bg-white p-7 shadow-sm sm:p-8">
+              <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-[#542080]/10 text-[#542080]">
+                <CalendarDays size={24} />
+              </div>
+
+              <h3 className="text-xl font-extrabold text-[#101A44]">
+                Fees & Admission Availability
+              </h3>
+
+              <p className="mt-3 text-sm leading-7 text-slate-600">
+                Contact our admissions team to confirm school fees, available
+                places, admission periods and applicable payment arrangements
+                for your child's intended academic level.
+              </p>
+
+              <Link
+                to="/contact"
+                className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-[#542080] hover:underline"
+              >
+                Request Admission Information
+                <ArrowRight size={17} />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ====================================== */}
+      {/* SCHOOL VISITS AND ADMISSIONS SUPPORT */}
+      {/* ====================================== */}
+
+      <section className="bg-white px-5 py-14 sm:px-8 lg:py-20">
+        <div className="mx-auto max-w-7xl">
+          <SectionHeading
+            eyebrow="We Are Here to Help"
+            title="Speak to Our Admissions Team"
+            description="We welcome parents and guardians who would like to learn more about Innovar International School."
+          />
+
+          <div className="grid gap-6 lg:grid-cols-2">
+            {/* School visit */}
+
+            <div className="rounded-2xl border border-slate-200 bg-[#F8F9FE] p-7 sm:p-9">
+              <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-xl bg-[#542080]/10 text-[#542080]">
+                <MapPin size={28} />
+              </div>
+
+              <h3 className="text-2xl font-extrabold text-[#101A44]">
+                Visit Our School
+              </h3>
+
+              <p className="mt-4 text-sm leading-7 text-slate-600">
+                Discover our learning environment and speak to our team about
+                academic pathways, admission arrangements and your child's
+                educational needs.
+              </p>
+
+              <div className="mt-5 flex items-start gap-3 text-sm font-medium text-[#101A44]">
+                <MapPin size={18} className="mt-0.5 shrink-0 text-[#542080]" />
+
+                <span>Amalemba Afya, Kakamega, Kenya</span>
+              </div>
+
+              <Link
+                to="/contact"
+                className="mt-7 inline-flex items-center gap-2 rounded-xl bg-[#542080] px-6 py-3.5 text-sm font-bold text-white transition hover:bg-[#3C1461]"
+              >
+                Arrange a School Visit
+                <ArrowRight size={17} />
+              </Link>
+            </div>
+
+            {/* Admissions support */}
+
+            <div className="rounded-2xl bg-[#542080] p-7 text-white sm:p-9">
+              <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-xl bg-white/10 text-[#F5BE20]">
+                <PhoneCall size={27} />
+              </div>
+
+              <h3 className="text-2xl font-extrabold">Need Help Applying?</h3>
+
+              <p className="mt-4 text-sm leading-7 text-white/80">
+                Our admissions team is available to assist with questions about
+                applications, academic placement, school fees and enrolment
+                arrangements.
+              </p>
+
+              <a
+                href="mailto:info@innovarschool.com"
+                className="mt-5 inline-flex items-center gap-3 break-all text-sm font-medium text-white transition hover:text-[#F5BE20]"
+              >
+                <Mail size={18} className="shrink-0 text-[#F5BE20]" />
+                info@innovarschool.com
+              </a>
+
+              <div className="mt-7 flex flex-wrap gap-3">
+                <Link
+                  to="/contact"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#F5BE20] px-6 py-3.5 text-sm font-extrabold text-[#101A44] transition hover:bg-[#E5AB10]"
+                >
+                  Contact Admissions
+                  <ArrowRight size={17} />
+                </Link>
+
+                <Link
+                  to="/apply"
+                  className="inline-flex items-center gap-2 rounded-xl border border-white/30 px-6 py-3.5 text-sm font-bold text-white transition hover:bg-white/10"
+                >
+                  Apply Online
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ====================================== */}
+      {/* ADMISSIONS FAQ */}
+      {/* ====================================== */}
+
+      <section className="bg-[#F8F9FE] px-5 py-14 sm:px-8 lg:py-20">
+        <div className="mx-auto max-w-4xl">
+          <SectionHeading
+            eyebrow="Frequently Asked Questions"
+            title="Admissions FAQs"
+            description="Find answers to common questions about joining Innovar International School."
+          />
+
+          <div className="space-y-3">
+            {faqs.map((faq, index) => {
+              const isOpen = openFaq === index;
+
+              return (
+                <article
+                  key={faq.question}
+                  className={`overflow-hidden rounded-xl border bg-white transition-all ${
+                    isOpen
+                      ? "border-[#542080]/30 shadow-sm"
+                      : "border-slate-200"
+                  }`}
+                >
+                  <button
+                    type="button"
+                    id={`admission-question-${index}`}
+                    onClick={() => setOpenFaq(isOpen ? null : index)}
+                    aria-expanded={isOpen}
+                    aria-controls={`admission-faq-${index}`}
+                    className="flex w-full items-center justify-between gap-4 px-5 py-5 text-left sm:px-6"
+                  >
+                    <span
+                      className={`text-sm font-bold sm:text-base ${
+                        isOpen ? "text-[#542080]" : "text-[#101A44]"
+                      }`}
+                    >
+                      {faq.question}
+                    </span>
+
+                    <div
+                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors ${
+                        isOpen
+                          ? "bg-[#542080] text-white"
+                          : "bg-[#542080]/10 text-[#542080]"
+                      }`}
+                    >
+                      <ChevronDown
+                        size={18}
+                        className={`transition-transform duration-200 ${
+                          isOpen ? "rotate-180" : ""
+                        }`}
+                      />
+                    </div>
+                  </button>
+
+                  <div
+                    id={`admission-faq-${index}`}
+                    role="region"
+                    aria-labelledby={`admission-question-${index}`}
+                    hidden={!isOpen}
+                    className="border-t border-slate-100 px-5 pb-6 pt-4 sm:px-6"
+                  >
+                    <p className="text-sm leading-8 text-slate-600">
+                      {faq.answer}
+                    </p>
+
+                    <Link
+                      to={faq.link}
+                      className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-[#542080] hover:underline"
+                    >
+                      {faq.linkLabel}
+                      <ArrowRight size={16} />
+                    </Link>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+
+          <div className="mt-8 text-center">
+            <p className="text-sm text-slate-500">
+              Still have questions about admissions?
             </p>
 
             <Link
               to="/contact"
-              className="inline-flex items-center gap-2 rounded-lg bg-[#F5BE20] px-7 py-3.5 text-sm font-bold text-[#092C80] transition-colors hover:bg-[#FFD34D]"
+              className="mt-3 inline-flex items-center gap-2 text-sm font-bold text-[#542080] hover:underline"
             >
-              Send an Enquiry
-              <Send size={17} />
+              Speak to Our Admissions Team
+              <ArrowRight size={17} />
             </Link>
           </div>
         </div>
       </section>
 
-      {/* FAQs */}
-      <section className="bg-white px-5 py-20 sm:px-8 lg:py-24">
-        <div className="mx-auto max-w-4xl">
-          <div className="mb-12 text-center">
-            <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[#542080]">
-              Frequently Asked Questions
-            </p>
+      {/* ====================================== */}
+      {/* FINAL ADMISSIONS CTA */}
+      {/* ====================================== */}
 
-            <h2 className="text-3xl font-extrabold text-[#101A44] sm:text-4xl">
-              Admissions FAQs
-            </h2>
+      <section className="relative isolate overflow-hidden bg-[#101A44] px-5 py-16 text-white sm:px-8 lg:py-20">
+        <div
+          aria-hidden="true"
+          className="absolute -right-28 -top-28 -z-10 h-96 w-96 rounded-full bg-[#542080]/40"
+        />
 
-            <div className="mx-auto mt-5 h-1 w-14 rounded-full bg-[#F5BE20]" />
-          </div>
+        <div
+          aria-hidden="true"
+          className="absolute -bottom-40 -left-20 -z-10 h-96 w-96 rounded-full bg-white/5"
+        />
 
-          <div className="space-y-4">
-            {faqs.map((faq, index) => {
-              const isOpen = openFaq === index;
-
-              return (
-                <div
-                  key={faq.question}
-                  className="overflow-hidden rounded-xl border border-slate-200 bg-white"
-                >
-                  <button
-                    type="button"
-                    onClick={() => setOpenFaq(isOpen ? null : index)}
-                    aria-expanded={isOpen}
-                    aria-controls={`admission-faq-${index}`}
-                    className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left"
-                  >
-                    <span className="text-sm font-bold text-[#101A44] sm:text-base">
-                      {faq.question}
-                    </span>
-
-                    {isOpen ? (
-                      <ChevronUp
-                        size={20}
-                        className="shrink-0 text-[#542080]"
-                      />
-                    ) : (
-                      <ChevronDown
-                        size={20}
-                        className="shrink-0 text-[#542080]"
-                      />
-                    )}
-                  </button>
-
-                  {isOpen && (
-                    <div
-                      id={`admission-faq-${index}`}
-                      className="border-t border-slate-100 px-6 pb-6 pt-4"
-                    >
-                      <p className="text-sm leading-8 text-slate-600">
-                        {faq.answer}
-                      </p>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* Final CTA */}
-      <section className="bg-[#101A44] px-5 py-20 sm:px-8">
         <div className="mx-auto max-w-4xl text-center">
-          <div className="mx-auto mb-7 flex h-16 w-16 items-center justify-center rounded-2xl bg-white/10">
-            <ShieldCheck size={32} className="text-[#F5BE20]" />
+          <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-white/10 text-[#F5BE20]">
+            <GraduationCap size={34} />
           </div>
 
-          <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[#F5BE20]">
+          <p className="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-[#F5BE20]">
             Aspire. Actualize. Inspire.
           </p>
 
-          <h2 className="mb-6 text-3xl font-extrabold text-white sm:text-4xl">
-            Take the Next Step with Innovar
+          <h2 className="text-3xl font-extrabold leading-tight sm:text-4xl lg:text-5xl">
+            Begin Your Child's Journey
+            <span className="block text-[#F5BE20]">With Innovar</span>
           </h2>
 
-          <p className="mx-auto mb-9 max-w-2xl text-sm leading-8 text-white/80 sm:text-base">
-            Explore our educational opportunities and contact the admissions
-            team to discuss the next steps.
+          <p className="mx-auto mb-8 mt-5 max-w-2xl text-sm leading-8 text-white/75 sm:text-base">
+            Take the next step towards your child's future. Complete our online
+            application or contact our admissions team for personalised
+            guidance.
           </p>
 
-          <Link
-            to="/contact"
-            className="inline-flex items-center gap-3 rounded-lg bg-[#F5BE20] px-8 py-4 text-sm font-bold text-[#092C80] transition-colors hover:bg-[#FFD34D]"
-          >
-            Start Your Enquiry
-            <ArrowRight size={18} />
-          </Link>
+          <div className="flex flex-wrap justify-center gap-4">
+            <Link
+              to="/apply"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#F5BE20] px-8 py-4 text-sm font-extrabold text-[#101A44] transition hover:bg-[#E5AB10]"
+            >
+              Apply for Admission
+              <ArrowRight size={18} />
+            </Link>
+
+            <Link
+              to="/contact"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/30 px-8 py-4 text-sm font-bold text-white transition hover:bg-white/10"
+            >
+              <MessageCircle size={18} />
+              Make an Enquiry
+            </Link>
+          </div>
         </div>
       </section>
     </>
   );
 }
 
+// ==============================================
+// REUSABLE SECTION HEADING
+// ==============================================
+
+function SectionHeading({
+  eyebrow,
+  title,
+  description,
+}: {
+  eyebrow: string;
+  title: string;
+  description?: string;
+}) {
+  return (
+    <div className="mx-auto mb-10 max-w-3xl text-center">
+      <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[#542080]">
+        {eyebrow}
+      </p>
+
+      <h2 className="text-3xl font-extrabold leading-tight text-[#101A44] sm:text-4xl">
+        {title}
+      </h2>
+
+      <div className="mx-auto my-5 h-1 w-14 rounded-full bg-[#F5BE20]" />
+
+      {description && (
+        <p className="text-sm leading-7 text-slate-600 sm:text-base">
+          {description}
+        </p>
+      )}
+    </div>
+  );
+}
+
+// ==============================================
+// ADMISSION INFORMATION ITEM
+// ==============================================
+
+function AdmissionFact({
+  icon,
+  label,
+  value,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  value: string;
+}) {
+  return (
+    <div className="flex items-start gap-4">
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-[#F5BE20]">
+        {icon}
+      </div>
+
+      <div>
+        <p className="text-xs font-medium text-white/60">{label}</p>
+
+        <p className="mt-1 text-sm font-semibold leading-6 text-white">
+          {value}
+        </p>
+      </div>
+    </div>
+  );
+}
